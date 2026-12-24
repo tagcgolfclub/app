@@ -140,6 +140,7 @@ nav a[aria-current=page]{color:var(--g)}
 .yen{display:block;font-size:12px;font-weight:700;color:light-dark(#8a6500,#f5cf4a)}
 .sumt{width:100%;font-size:14px}.sumt td,.sumt td:first-child{width:auto;text-align:left;padding:7px 2px;border-bottom:1px dashed var(--line)}.sumt td.pt{text-align:right!important;white-space:nowrap;font-weight:700}.sumt tr:last-child td{border-bottom:0}.stat.sm b{font-size:17px!important}
 .mt{width:100%;font-size:13px}.mt th{font-size:11px;color:var(--mute);font-weight:700;text-align:right;padding:6px 3px}.mt th:first-child,.mt td:first-child{text-align:left}.mt td{text-align:right;padding:7px 3px;border-bottom:1px dashed var(--line);white-space:nowrap}.mt td.bad{color:#b42318;font-weight:700}
+.paid{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fdecea;color:#7a1d14;font-size:14px}.paid.ok{background:#e3efe6;color:#0f5132}.hero .paid{background:rgba(255,255,255,.14);color:#fff}
 .ci{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.ci:last-child{border-bottom:0}.ci span{font-size:16px;font-weight:700}.cib{min-width:108px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:15px;color:var(--mute)}.cib.on{background:var(--g);border-color:var(--g);color:#fff}
 .pzr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.pzr label{font-size:13px;color:var(--mute)}.pzr input{width:100%;margin-top:2px}
 .nl{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.nl:hover{text-decoration-color:currentColor}
@@ -329,6 +330,7 @@ function vSchedule(){
     ${meSelect()}
     ${!meOk()?'<div class="ask">↑ まず自分の名前を選ぶと、出欠を回答できます</div>':!n.rsvp[S.me]||rsvpEdit===n.no?'<div class="ask">この回に参加しますか？</div>':''}
     ${meOk()?rsvpBtns(n):''}
+    ${myPaid(n)}
     <div class="row" style="margin-top:12px;font-size:14px;justify-content:space-between"><span>参加 <b>${c.y}</b>名 ・ 不参加 ${c.n} ・ 未定 ${c.m}</span><span class="row" style="gap:6px">${S.admin&&days<=1?`<button class="btn s o" style="background:var(--gold);border-color:var(--gold);color:#1b1500" data-go="checkin-${n.no}">受付</button>`:''}<button class="btn s o" style="background:#fff;border-color:#fff" data-go="event-${n.no}">詳細</button></span></div>
   </section>
   ${S.admin?vLog():''}
@@ -374,7 +376,7 @@ function vEvent(){
     ${S.admin?`<div class="row" style="margin-top:12px"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
     ${S.admin&&!e.cancel?`<div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-go="checkin-${e.no}">当日の受付（出場費の受け取り）</button></div>`:''}
   </div>
-  ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}</div>`:''}
+  ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}${myPaid(e)}</div>`:myPaid(e)?`<div class="card" style="padding:4px 16px 14px">${myPaid(e)}</div>`:''}
   <div class="card"><h3>出欠状況</h3>
     <div class="stat"><div><b>${c.y}</b><span>参加</span></div><div><b>${c.n+c.m}</b><span>不参加・未定</span></div><div><b>${c.u}</b><span>未回答</span></div></div>
     <p style="margin:12px 0 0;font-weight:700">参加（${c.y}名）</p>${names('y','')}
@@ -404,6 +406,9 @@ function vCheckin(){
   <div class="card"><h3>当日来た人を足す</h3><select id="ci-add" data-no="${e.no}" style="width:100%"><option value="">名前を選ぶ…</option>${others.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>
   <p class="note" style="margin:6px 0 0">選ぶと、その人を${yen(fee)}受け取り済みにします。</p></div>`;
 }
+function myPaid(e){if(!meOk()||e.cancel)return'';const v=(e.paid||{})[S.me],d=Math.round((parse(e.date)-today())/864e5);
+  if(v!=null)return`<div class="paid ok">出場費 <b>✓ 支払い済み</b>（${yen(v)}）</div>`;
+  if(d<=0&&Object.keys(e.paid||{}).length)return`<div class="paid">出場費 <b>まだ受け取っていません</b>（${yen(feeOf(e))}）</div>`;return''}
 function setPaid(e,id,v){(e.paid??={});if(v==null)delete e.paid[id];else e.paid[id]=v;api('setPaid',{eid:e.id,mid:id,amount:v??0})}
 function evPicker(list,cur,act){
   const i=list.findIndex(e=>e.no===cur),pv=list[i-1],nx=list[i+1];
