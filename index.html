@@ -372,6 +372,7 @@ function vEvent(){
     <h2 style="margin:2px 0 4px;font-size:28px">${fmt(e.date)}${e.dateTbd?'<small class="note">（日付未確認）</small>':''}</h2>${e.cancel?`<div class="warn" style="margin:6px 0">この回は中止になりました${e.results?'（来場した人は出場回数に数えます）':''}</div>`:''}${e.mult>1?`<div class="note">この回はポイント${e.mult}倍です</div>`:''}
     <div style="font-weight:700">${esc(e.course)}</div>
     ${S.admin?`<div class="row" style="margin-top:12px"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
+    ${S.admin&&!e.cancel?`<div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-go="checkin-${e.no}">当日の受付（出場費の受け取り）</button></div>`:''}
   </div>
   ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}</div>`:''}
   <div class="card"><h3>出欠状況</h3>
@@ -382,7 +383,6 @@ function vEvent(){
     <div class="row" style="margin-top:12px"><button class="btn s o" data-act="copyremind" data-no="${e.no}">未回答者へのLINE催促文をコピー</button></div>`:''}
   </div>
   <div class="row">
-    ${S.admin&&!e.cancel?`<button class="btn o" data-go="checkin-${e.no}">当日の受付</button>`:''}
     ${e.pairing||S.admin?`<button class="btn" data-act="openpair" data-no="${e.no}">組み合わせ${e.pairing?'を見る':'を作成'}</button>`:''}
     ${e.results||S.admin&&e.pairing?`<button class="btn o" data-act="openres" data-no="${e.no}">成績${e.results?'を見る':'を入力'}</button>`:''}
   </div>`;
