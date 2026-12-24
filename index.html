@@ -206,6 +206,7 @@ async function load(){
   catch(e){$('#app').innerHTML=`<div class="card" style="margin-top:20px"><h3>読み込めませんでした</h3><p class="note">電波の良い所で、もう一度お試しください。</p><button class="btn" onclick="location.reload()">再読み込み</button></div>`}
   finally{busy(false)}
 }
+let apiErr='';
 function keyScreen(){
   $('#nav').innerHTML='';
   $('#app').innerHTML=`<form class="card" id="keyf" style="margin-top:20px"><h3>会の合言葉を入れてください</h3><p class="note">TAGC会のLINEグループで案内されている合言葉です。一度入れると、この端末では次から入力不要です。</p><input type="text" id="key-in" autocomplete="off" aria-label="会の合言葉" style="width:100%;font-size:20px;text-align:center">${K?'<p class="warn">合言葉が違うか、変更されています。</p>':''}<button class="btn" style="width:100%;margin-top:10px">開く</button></form>`;
@@ -216,14 +217,14 @@ async function api(action,body={}){
   try{
     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pin:S.pin,k:K,...body})});
     const j=await r.json();
-    if(!j.ok){
+    if(!j.ok){apiErr=j.error||"";
       if(j.error==='pin'){S.pin='';S.unlocked=false;S.admin=false;save();toast('合言葉が違うか、変更されています')}
       else toast(j.error||'保存できませんでした');
       if(j.error==='key'){keyScreen();return null}try{const g=await(await fetch(getURL())).json();if(g.ok)apply(g.data)}catch(e){}
       render();return null;
     }
     apply(j.data);render();return j;
-  }catch(e){toast('通信できませんでした。もう一度お試しください');return null}
+  }catch(e){apiErr='通信エラー: '+e.message;toast('通信できませんでした。もう一度お試しください');return null}
   finally{busy(false)}
 }
 
@@ -776,7 +777,7 @@ async function readSheet(f){
   try{
     const blob=await shrink(f);const e=ev(d.no);
     const img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
-    const j=await api('ocrSheet',{image:img});if(!j){msg('読み取りに失敗しました。',true);return}
+    apiErr='';const j=await api('ocrSheet',{image:img});if(!j){msg('読み取りに失敗しました。'+(apiErr?`（${apiErr}）`:''),true);return}
     const arr=parseOcr(String(j.result||''));
     if(!Array.isArray(arr)||!arr.length){msg('表の中にスコアが見つかりませんでした。撮り直してみてください。',true);return}
     const side={};(e?.pairing||[]).forEach(g=>g.ids.forEach(id=>side[id]=g.side));
