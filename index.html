@@ -34,6 +34,7 @@ h3{font-size:17px;margin:0 0 8px}
 .hero .dt{font-size:40px;font-weight:900;line-height:1.05;margin:4px 0}
 .hero .dt span{font-size:18px;font-weight:700;margin-left:6px}
 .hero .co{font-size:17px;font-weight:700}
+.hero .ask{margin:14px 0 -4px;font-weight:700;font-size:15px}
 .hero .cd{display:inline-block;margin-top:10px;background:var(--gold);color:#1b1500;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px}
 .rsvp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .rsvp button{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;min-height:52px;font-weight:700;font-size:16px}
@@ -305,18 +306,33 @@ function vSchedule(){
   const n=nextEv(),c=counts(n),days=Math.round((parse(n.date)-today())/864e5);
   const y=selYear??S.season;
   const deadline=new Date(parse(n.date));deadline.setDate(deadline.getDate()-14);
+  const up=parse(n.date)>=today()&&!n.results&&!n.cancel,lastDone=[...S.events].reverse().find(e=>e.results);
+  if(!up)return`<section class="card hero">
+    <div class="no">次回のゴルフ会</div>
+    <div class="co" style="font-size:22px;margin-top:6px">次回の日程はまだ未定です</div>
+    <span class="cd">決まると、ここに日付と出欠のボタンが出ます</span>
+    ${meSelect()}
+    ${lastDone?`<div class="row" style="margin-top:12px"><button class="btn s o" style="background:#fff;border-color:#fff;flex:1" data-act="openres" data-no="${lastDone.no}">前回（第${lastDone.no}回 ${parse(lastDone.date).getMonth()+1}/${parse(lastDone.date).getDate()}）の結果を見る</button></div>`:''}
+  </section>
+  ${S.admin?vLog():''}
+  ${S.admin?'<div class="note" style="margin:10px 2px">幹事の方へ：下の「予定を追加」で次の回を入れると、メンバーのトップ画面に出欠ボタンが出ます。</div>':''}
+  ${vYear(y)}`;
   return`<section class="card hero">
-    <div class="no">次回 ・ 第${n.no}回</div>
+    <div class="no">次回のゴルフ会 ・ 第${n.no}回</div>
     <div class="dt">${parse(n.date).getMonth()+1}月${parse(n.date).getDate()}日<span>${WD[parse(n.date).getDay()]}曜日</span></div>
     <div class="co">${esc(n.course)}</div>
     <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ 出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}</span>
     ${meSelect()}
-    ${rsvpBtns(n)}
+    ${!meOk()?'<div class="ask">↑ まず自分の名前を選ぶと、出欠を回答できます</div>':!n.rsvp[S.me]||rsvpEdit===n.no?'<div class="ask">この回に参加しますか？</div>':''}
+    ${meOk()?rsvpBtns(n):''}
     <div class="row" style="margin-top:12px;font-size:14px;justify-content:space-between"><span>参加 <b>${c.y}</b>名 ・ 不参加 ${c.n} ・ 未定 ${c.m}</span><button class="btn s o" style="background:#fff;border-color:#fff" data-go="event-${n.no}">詳細</button></div>
   </section>
   ${S.admin?vLog():''}
   ${homePair(n)}
-  <h2>${y}年 年間予定</h2>
+  ${vYear(y)}`;
+}
+function vYear(y){
+  return`<h2>${y}年 年間予定</h2>
   <div class="seg">${years().map(s=>`<button data-act="year" data-y="${s}" aria-pressed="${s===y}">${s}年（${range(s)}）</button>`).join('')}</div>
   <div class="card" style="padding:4px 12px"><ul class="list">${season(y).map(e=>{
     const d=parse(e.date),mine=e.rsvp[S.me];
