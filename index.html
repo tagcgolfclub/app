@@ -470,10 +470,16 @@ async function crsPick(name,f,quiet){if(!S.admin||!f)return;const p=f.properties
   try{const n=await fetch(`https://nominatim.openstreetmap.org/lookup?osm_ids=${p.osm_type}${p.osm_id}&format=json&extratags=1`).then(r=>r.json());url=n[0]?.extratags?.website||n[0]?.extratags?.['contact:website']||'';phone=n[0]?.extratags?.phone||''}catch(e){}
   const o=(S.courses||{})[name]||{};(S.courses??={})[name]={url:o.url||(/^https:\/\//.test(url)?url:''),addr:o.addr||crsAddr(p),lat,lon,phone:o.phone||phone};
   Object.keys(WX).forEach(k=>delete WX[k]);saveCourse(name,quiet);if(!quiet)toast(`${name}の住所${S.courses[name].url?'・ホームページ':''}を入れました`)}
+const crsKey=n=>n.replace(/【.*?】|\(.*?\)|（.*?）/g,'').replace(/^(PGM|アコーディア・ゴルフ|グラン ?アコーディア・?|ザ・)\s*/,'').replace(/(倶楽部|クラブ|カントリー)[^\s]*コース(\s*[東西南北])?$/,'$1').replace(/\s+[^\s]*コース(\s*[東西南北])?$/,'').replace(/ゴルフ|カントリー|クラブ|倶楽部|俱楽部|リンクス|\s|・/g,'');
+async function crsFind(n){const a=n.replace(/\s+/g,' ').trim(),b=a.replace(/(倶楽部|クラブ|カントリー)[^\s]*コース(\s*[東西南北])?$/,'$1').replace(/\s+[^\s]*コース(\s*[東西南北])?$/,''),c=b.replace(/^(PGM|アコーディア・ゴルフ|グラン ?アコーディア・?|ザ・)\s*/,''),k=crsKey(a);
+  for(const q of [...new Set([a,b,c])]){try{const j=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&osm_tag=leisure:golf_course&lat=35.9&lon=140.1').then(r=>r.json());
+    const f=(j.features||[]).find(f=>{const[x,y]=f.geometry.coordinates;return f.properties.countrycode==='JP'&&y>34.8&&y<37.6&&x>138.4&&x<141.6})&&(j.features||[]).find(f=>{const[x,y]=f.geometry.coordinates;return f.properties.countrycode==='JP'&&y>34.8&&y<37.6&&x>138.4&&x<141.6&&(!k||crsKey(f.properties.name||'').includes(k)||(f.properties.name||'').replace(/\s/g,'').includes(k))});if(f)return f}catch(e){}
+    await new Promise(r=>setTimeout(r,1100))}
+  return null}
 async function crsFillAll(btn){const names=[...new Set(S.events.map(e=>e.course))].filter(n=>n&&n!=='コース未定'&&!((S.courses||{})[n]||{}).lat);let ok=0;
   for(const [i,n] of names.entries()){btn.textContent=`探しています… ${i+1}/${names.length}`;
-    try{const q=n.replace(/\s+/g,' ');const j=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&osm_tag=leisure:golf_course&lat=35.9&lon=140.1').then(r=>r.json());const f=(j.features||[]).find(f=>f.properties.countrycode==='JP');if(f){await crsPick(n,f,true);ok++}}catch(e){}
-    await new Promise(r=>setTimeout(r,1200))}
+    const f=await crsFind(n);if(f){await crsPick(n,f,true);ok++}
+    await new Promise(r=>setTimeout(r,1100))}
   toast(`${names.length}か所のうち${ok}か所の情報を入れました`);render()}
 function crsCard(){const names=[...new Set(S.events.map(e=>e.course))].filter(n=>n&&n!=='コース未定');const C=S.courses||{};
   return`<div class="card"><h3>ゴルフ場の情報</h3><p class="note" style="margin:-4px 0 8px">住所・ホームページは、天気予報とルート案内に使います。地図のデータ（OpenStreetMap）から探します。</p>
