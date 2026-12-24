@@ -29,7 +29,7 @@ main{max-width:720px;margin:auto;padding:0 14px}
 h2{font-size:22px;line-height:1.2;margin:22px 2px 10px}
 h3{font-size:17px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.hero{background:var(--g);color:#fff;border:0;margin-top:-2px;border-radius:0 0 22px 22px;margin-inline:-14px;padding:6px 20px 22px}
+.hero{background:var(--g) url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20400%20110%22%20preserveAspectRatio=%22xMidYMax%20slice%22%3E%20%3Ccircle%20cx=%2270%22%20cy=%2240%22%20r=%2216%22%20fill=%22%23f5cf4a%22%20opacity=%22.35%22/%3E%20%3Cpath%20d=%22M0%2062%20C60%2044%20120%2052%20190%2042%20C260%2032%20330%2040%20400%2026%20V110%20H0Z%22%20fill=%22%231a6e47%22%20opacity=%22.7%22/%3E%20%3Cpath%20d=%22M0%2080%20C90%2060%20170%2076%20250%2058%20C310%2046%20360%2050%20400%2044%20V110%20H0Z%22%20fill=%22%2323905b%22%20opacity=%22.8%22/%3E%20%3Cpath%20d=%22M0%20100%20C100%2084%20210%2096%20300%2080%20C340%2073%20375%2074%20400%2072%20V110%20H0Z%22%20fill=%22%232ea66a%22%20opacity=%22.75%22/%3E%20%3Cellipse%20cx=%22322%22%20cy=%2280%22%20rx=%2238%22%20ry=%227%22%20fill=%22%235cc48a%22%20opacity=%22.8%22/%3E%20%3Cline%20x1=%22330%22%20y1=%2280%22%20x2=%22330%22%20y2=%2222%22%20stroke=%22%23fff%22%20stroke-width=%222%22/%3E%20%3Cpath%20d=%22M331%2023%20L356%2031%20L331%2039Z%22%20fill=%22%23f5cf4a%22/%3E%20%3Ccircle%20cx=%22303%22%20cy=%2282%22%20r=%222.8%22%20fill=%22%23fff%22/%3E%20%3Cpath%20d=%22M40%2096%20q4%20-10%208%200%20M52%2098%20q4%20-9%208%200%20M150%2090%20q3%20-8%206%200%22%20stroke=%22%235cc48a%22%20stroke-width=%221.6%22%20fill=%22none%22%20opacity=%22.7%22/%3E%20%3C/svg%3E") center bottom/100% 104px no-repeat;padding-bottom:104px!important;color:#fff;border:0;margin-top:-2px;border-radius:0 0 22px 22px;margin-inline:-14px;padding:6px 20px 22px}
 .hero .no{font-size:14px;opacity:.85}
 .hero .dt{font-size:40px;font-weight:900;line-height:1.05;margin:4px 0}
 .hero .dt span{font-size:18px;font-weight:700;margin-left:6px}
@@ -168,7 +168,7 @@ body.busy header::after{content:'';position:absolute;left:0;bottom:0;height:3px;
 <button id="m-adm" aria-pressed="false">幹事</button>
 </div>
 </div></header>
-<main id="app"><p class="note" style="padding:20px 0">読み込み中…</p></main>
+<datalist id="crs-list"></datalist><main id="app"><p class="note" style="padding:20px 0">読み込み中…</p></main>
 <div class="ov" id="whod" hidden><form class="card dlg" id="whof"><h3>あなたはどなたですか</h3>
 <label style="font-weight:700;font-size:14px">名前<select id="who-sel" style="width:100%;margin-top:4px"></select></label>
 <p class="note" id="who-msg" style="margin:10px 0 6px"></p>
@@ -351,7 +351,7 @@ function vYear(y){
     return`<li class="ev" data-go="event-${e.no}"><div class="m">${d.getMonth()+1}<small>月</small></div><div><b>第${e.no}回 ${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})</b><span>${esc(e.course)}</span></div>${st}</li>`}).join('')}</ul></div>
   ${S.admin?addEvCard()+`<p class="note">各回を開くと、日付・コースの変更や削除、出欠一覧、組み合わせ作成、結果入力ができます。</p>`:''}`;
 }
-function addEvCard(){return`<div class="card"><h3>予定を追加</h3><div class="row"><input type="date" id="new-date" aria-label="開催日" style="flex:1 1 140px"><input type="text" id="new-course" placeholder="コース名（空欄＝未定）" aria-label="コース" style="flex:2 1 200px"></div><div class="row" style="margin-top:8px"><button class="btn s" data-act="addev" style="flex:1">追加する</button></div><p class="note" style="margin:6px 0 0">回の番号は日付の順に自動で振り直します。翌年の日付を入れると、その年の予定表ができます。</p></div>`}
+function addEvCard(){return`<div class="card"><h3>予定を追加</h3><div class="row"><input type="date" id="new-date" aria-label="開催日" style="flex:1 1 140px"><input type="text" id="new-course" list="crs-list" data-crs="1" autocomplete="off" placeholder="ゴルフ場名で検索（空欄＝未定）" aria-label="コース" style="flex:2 1 200px"></div><div class="row" style="margin-top:8px"><button class="btn s" data-act="addev" style="flex:1">追加する</button></div><p class="note" style="margin:6px 0 0">回の番号は日付の順に自動で振り直します。翌年の日付を入れると、その年の予定表ができます。</p></div>`}
 
 const RL={y:'参加',n:'不参加',m:'未定'};
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':new Date(t).getMonth()+1+'/'+new Date(t).getDate()};
@@ -378,7 +378,7 @@ function vEvent(){
     <div class="note">第${e.no}回</div>
     <h2 style="margin:2px 0 4px;font-size:28px">${fmt(e.date)}${e.dateTbd?'<small class="note">（日付未確認）</small>':''}</h2>${e.cancel?`<div class="warn" style="margin:6px 0">この回は中止になりました${e.results?'（来場した人は出場回数に数えます）':''}</div>`:''}${e.mult>1?`<div class="note">この回はポイント${e.mult}倍です</div>`:''}
     <div style="font-weight:700">${esc(e.course)}</div>
-    ${S.admin?`<div class="row" style="margin-top:12px"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
+    ${S.admin?`<div class="row" style="margin-top:12px"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" list="crs-list" data-crs="1" autocomplete="off" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
     ${S.admin&&!e.cancel?`<div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-go="checkin-${e.no}">当日の受付（出場費の受け取り）</button></div>`:''}
   </div>
   ${infoCard(e,true)}
@@ -429,8 +429,8 @@ async function geo(addr){
   return null;
 }
 async function wxFor(e){
-  const c=crs(e),k=e.date+'|'+c.addr;if(WX[k])return WX[k];
-  return WX[k]=(async()=>{const g=await geo(c.addr);if(!g)return{err:'場所が分かりません'};
+  const c=crs(e),k=e.date+'|'+c.addr+'|'+c.lat;if(WX[k])return WX[k];
+  return WX[k]=(async()=>{const g=c.lat?{lat:c.lat,lon:c.lon}:await geo(c.addr);if(!g)return{err:'場所が分かりません'};
     const j=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&hourly=weather_code,temperature_2m,precipitation_probability&timezone=Asia%2FTokyo&wind_speed_unit=ms&start_date=${e.date}&end_date=${e.date}`).then(r=>r.json());
     if(!j.daily)return{err:'まだ予報が出ていません'};return j})().catch(()=>({err:'天気予報を読み込めませんでした'}));
 }
@@ -440,18 +440,18 @@ function fillWx(){document.querySelectorAll('[data-wx]').forEach(async el=>{cons
   el.innerHTML=`<div class="wx"><span class="wi">${ic}</span><div><b>${lb}</b>　${Math.round(d.temperature_2m_max[0])}℃ / ${Math.round(d.temperature_2m_min[0])}℃<br><small>降水確率 ${d.precipitation_probability_max[0]??'—'}% ・ 風 最大${Math.round(d.wind_speed_10m_max[0])}m/s</small></div></div>
   <div class="wxh">${hs.map(i=>`<div><small>${+H.time[i].slice(11,13)}時</small><span>${WXC(H.weather_code[i])[0]}</span><small>${Math.round(H.temperature_2m[i])}℃ ${H.precipitation_probability[i]??''}%</small></div>`).join('')}</div>`})}
 function infoCard(e,edit){
-  const c=crs(e),d=Math.round((parse(e.date)-today())/864e5),dest=c.addr||e.course;
+  const c=crs(e),d=Math.round((parse(e.date)-today())/864e5),dest=c.lat?`${c.lat},${c.lon}`:(c.addr||e.course);
   const route=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
   const url=/^https:\/\//.test(c.url||'')?c.url:'';
   return`<div class="card"><h3>${esc(e.course)}</h3>
   ${c.addr?`<p class="note" style="margin:-4px 0 8px">${esc(c.addr.replace(/@?-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+/,'').trim())}</p>`:''}
-  <div class="row">${url?`<a class="btn s o" href="${esc(url)}" target="_blank" rel="noopener">ゴルフ場のホームページ</a>`:''}<a class="btn s o" href="${route}" target="_blank" rel="noopener">ルート案内（Googleマップ）</a></div>
-  ${!e.cancel&&d>=0&&d<=15?(c.addr?`<p style="margin:12px 0 4px;font-weight:700">当日の天気予報</p><div data-wx="${e.no}"><span class="note">読み込み中…</span></div>`:`<p class="note" style="margin:10px 0 0">住所が入ると、当日の天気予報が出ます。</p>`):!e.cancel&&d>15?'<p class="note" style="margin:10px 0 0">天気予報は開催の約2週間前から出ます。</p>':''}
+  <div class="row">${url?`<a class="btn s o" href="${esc(url)}" target="_blank" rel="noopener">ゴルフ場のホームページ</a>`:''}<a class="btn s o" href="${route}" target="_blank" rel="noopener">ルート案内（Googleマップ）</a>${c.phone?`<a class="btn s o" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">電話 ${esc(c.phone)}</a>`:''}</div>
+  ${!e.cancel&&d>=0&&d<=15?(c.addr||c.lat?`<p style="margin:12px 0 4px;font-weight:700">当日の天気予報</p><div data-wx="${e.no}"><span class="note">読み込み中…</span></div>`:`<p class="note" style="margin:10px 0 0">住所が入ると、当日の天気予報が出ます。</p>`):!e.cancel&&d>15?'<p class="note" style="margin:10px 0 0">天気予報は開催の約2週間前から出ます。</p>':''}
   ${edit&&S.admin?`<details style="margin-top:12px"><summary class="note" style="cursor:pointer">コースの情報を入れる（幹事）</summary>
     <label class="note">ホームページのアドレス<input type="url" id="cr-url" value="${esc(c.url||'')}" placeholder="https://…" style="width:100%"></label>
     <label class="note">住所（天気予報とルート案内に使います）<input type="text" id="cr-addr" value="${esc(c.addr||'')}" placeholder="茨城県笠間市…" style="width:100%"></label>
     <button class="btn s" style="margin-top:8px" data-act="crsave" data-no="${e.no}">保存</button>
-    <p class="note" style="margin:6px 0 0">同じコース名の回すべてに使われます。</p></details>`:''}
+    <p class="note" style="margin:6px 0 0">同じコース名の回すべてに使われます。住所を変えると、天気の場所も住所から探し直します。</p></details>`:''}
   </div>`;
 }
 function noticeCard(){
@@ -460,7 +460,26 @@ function noticeCard(){
   return`<div class="card"><h3>運営からのお知らせ</h3>${N.map(n=>`<div class="ntc"><small class="note">${sd(n.date.slice(0,10))}</small><div>${esc(n.text).replace(/\n/g,'<br>')}</div>${S.admin?`<button class="back" data-act="ntdel" data-id="${n.id}">削除</button>`:''}</div>`).join('')||'<p class="note">まだありません</p>'}
   ${S.admin?`<textarea id="nt-text" rows="3" placeholder="例：1月は集合時間が8:30です" style="width:100%;margin-top:8px"></textarea><button class="btn s" style="margin-top:6px" data-act="ntadd">お知らせを出す</button>`:''}</div>`;
 }
-function saveCourse(name){const c=S.courses[name];api('setCourse',{name,url:c.url,addr:c.addr}).then(j=>j&&toast('コースの情報を保存しました'))}
+const CRS={};let crsT;
+function crsSearch(inp){clearTimeout(crsT);const q=inp.value.trim();if(q.length<2)return;if(CRS[q]){crsPick(q,CRS[q]);return}
+  crsT=setTimeout(async()=>{try{const j=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=7&osm_tag=leisure:golf_course&lat=35.9&lon=140.1').then(r=>r.json());
+    const F=(j.features||[]).filter(f=>f.properties.countrycode==='JP'&&f.properties.name);F.forEach(f=>CRS[f.properties.name]=f);
+    const dl=$('#crs-list');if(dl)dl.innerHTML=F.map(f=>`<option value="${esc(f.properties.name)}">${esc(crsAddr(f.properties))}</option>`).join('')}catch(e){}},350)}
+const crsAddr=p=>p.city&&p.state&&p.city.startsWith(p.state)?p.city:[p.state,p.county,p.city].filter(Boolean).join('');
+async function crsPick(name,f,quiet){if(!S.admin||!f)return;const p=f.properties,[lon,lat]=f.geometry.coordinates;let url='',phone='';
+  try{const n=await fetch(`https://nominatim.openstreetmap.org/lookup?osm_ids=${p.osm_type}${p.osm_id}&format=json&extratags=1`).then(r=>r.json());url=n[0]?.extratags?.website||n[0]?.extratags?.['contact:website']||'';phone=n[0]?.extratags?.phone||''}catch(e){}
+  const o=(S.courses||{})[name]||{};(S.courses??={})[name]={url:o.url||(/^https:\/\//.test(url)?url:''),addr:o.addr||crsAddr(p),lat,lon,phone:o.phone||phone};
+  Object.keys(WX).forEach(k=>delete WX[k]);saveCourse(name,quiet);if(!quiet)toast(`${name}の住所${S.courses[name].url?'・ホームページ':''}を入れました`)}
+async function crsFillAll(btn){const names=[...new Set(S.events.map(e=>e.course))].filter(n=>n&&n!=='コース未定'&&!((S.courses||{})[n]||{}).lat);let ok=0;
+  for(const [i,n] of names.entries()){btn.textContent=`探しています… ${i+1}/${names.length}`;
+    try{const q=n.replace(/\s+/g,' ');const j=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&osm_tag=leisure:golf_course&lat=35.9&lon=140.1').then(r=>r.json());const f=(j.features||[]).find(f=>f.properties.countrycode==='JP');if(f){await crsPick(n,f,true);ok++}}catch(e){}
+    await new Promise(r=>setTimeout(r,1200))}
+  toast(`${names.length}か所のうち${ok}か所の情報を入れました`);render()}
+function crsCard(){const names=[...new Set(S.events.map(e=>e.course))].filter(n=>n&&n!=='コース未定');const C=S.courses||{};
+  return`<div class="card"><h3>ゴルフ場の情報</h3><p class="note" style="margin:-4px 0 8px">住所・ホームページは、天気予報とルート案内に使います。地図のデータ（OpenStreetMap）から探します。</p>
+  <ul class="list" style="margin:0">${names.map(n=>{const c=C[n]||{},ev0=S.events.filter(e=>e.course===n).at(-1);return`<li style="padding:8px 0;display:flex;justify-content:space-between;gap:8px;cursor:pointer" data-go="event-${ev0.no}"><span><b style="font-size:14px">${esc(n)}</b><br><small class="note">${c.addr?esc(c.addr):'住所なし'}${c.url?' ・ HPあり':''}</small></span><span class="tag ${c.lat?'t-done':'t-no'}">${c.lat?'位置あり':'未'}</span></li>`}).join('')}</ul>
+  <button class="btn s" style="margin-top:8px" data-act="crsall">まだの所を自動で探す</button><p class="note" style="margin:6px 0 0">見つからない・違う所が入ったときは、そのコースの回の画面の「コースの情報を入れる」で直してください。</p></div>`}
+function saveCourse(name,quiet){const c=S.courses[name];return api('setCourse',{name,url:c.url,addr:c.addr,lat:c.lat??null,lon:c.lon??null,phone:c.phone||''}).then(j=>j&&!quiet&&toast('コースの情報を保存しました'))}
 function saveNotice(n,del){api(del?'delNotice':'addNotice',del?{id:n.id}:{text:n.text}).then(j=>j&&toast(del?'削除しました':'お知らせを出しました'))}
 function setPaid(e,id,v){(e.paid??={});if(v==null)delete e.paid[id];else e.paid[id]=v;api('setPaid',{eid:e.id,mid:id,amount:v??0})}
 function evPicker(list,cur,act){
@@ -807,6 +826,7 @@ function vAdmin(){
   <div class="card"><h3>過去の記録の取り込み</h3>
   <p class="note" style="margin:0 0 8px">取り込み用のファイル（tagc-history.json）を選ぶと、名簿・予定・組み合わせ・成績がまとめて入ります。同じファイルを2回入れても重複しません。</p>
   ${imp?`<p style="margin:0 0 8px">${esc(imp.summary)}</p><div class="row"><button class="btn s" data-act="impgo">取り込む</button><button class="btn s o" data-act="impno">やめる</button></div>`:`<label class="btn s o" for="imp-file" style="display:inline-flex;align-items:center">ファイルを選ぶ</label><input type="file" id="imp-file" accept=".json,application/json" hidden>`}</div>
+  ${crsCard()}
   <div class="card"><h3>新しいメンバーを追加</h3>
   <div class="row"><input type="text" id="nm-new" placeholder="氏名" style="flex:2"><input type="number" id="avg-new" inputmode="numeric" placeholder="平均スコア" style="flex:1;width:110px"></div>
   <div class="row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="sr-new">60歳以上</label><span class="note" id="hc-prev" style="flex:1"></span><button class="btn s" data-act="addmem">追加</button></div>
@@ -851,7 +871,8 @@ document.addEventListener('click',ev2=>{
   else if(a==='rktab'){rkTab=b.dataset.k;render()}
   else if(a==='pzpaid'){const id=b.dataset.mid;if(b.dataset.y){const y=+b.dataset.y,A=((S.apaid??={})[y]??=[]),i=A.indexOf(id);i>=0?A.splice(i,1):A.push(id);saveApaid(y)}else{const A=(e.pzPaid??=[]),i=A.indexOf(id);i>=0?A.splice(i,1):A.push(id);savePzPaid(e)}render()}
   else if(a==='paid'){const id=b.dataset.mid;setPaid(e,id,e.paid?.[id]!=null?null:feeOf(e));render()}
-  else if(a==='crsave'){const u=$('#cr-url').value.trim(),ad=$('#cr-addr').value.trim();if(u&&!/^https:\/\//.test(u)){toast('アドレスは https:// で始まるものを入れてください');return}(S.courses??={})[e.course]={url:u,addr:ad};Object.keys(WX).forEach(k=>delete WX[k]);saveCourse(e.course);render()}
+  else if(a==='crsall'){b.disabled=true;crsFillAll(b)}
+  else if(a==='crsave'){const u=$('#cr-url').value.trim(),ad=$('#cr-addr').value.trim();if(u&&!/^https:\/\//.test(u)){toast('アドレスは https:// で始まるものを入れてください');return}{const o=(S.courses||{})[e.course]||{};(S.courses??={})[e.course]={...o,url:u,addr:ad,...(ad!==o.addr?{lat:null,lon:null}:{})}}Object.keys(WX).forEach(k=>delete WX[k]);saveCourse(e.course);render()}
   else if(a==='ntadd'){const t=$('#nt-text').value.trim();if(!t){toast('お知らせの文を入れてください');return}const n={id:'n'+Date.now().toString(36),date:new Date().toISOString(),text:t};(S.notices??=[]).push(n);saveNotice(n);render()}
   else if(a==='ntdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと削除';return}const id=b.dataset.id;S.notices=(S.notices||[]).filter(n=>n.id!==id);saveNotice({id},true);render()}
   else if(a==='my'){mY=+b.dataset.y;render()}
@@ -974,6 +995,7 @@ document.addEventListener('change',ev2=>{
 });
 document.addEventListener('input',ev2=>{
   const t=ev2.target;
+  if(t.dataset.crs&&S.admin){crsSearch(t);return}
   if(t.dataset.f&&draft){const r=draft.rows[+t.dataset.i];if(t.dataset.f==='hc'){const v=t.value.trim().replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));r.nq=/^無/.test(v);r.hc=r.nq||v===''||isNaN(+v)?null:+v;if(!r.nq)delete r.nq}else r[t.dataset.f]=t.value===''?null:+t.value;$('#n-'+t.dataset.i).textContent=r.nq?'無資格':r.gross&&r.hc!=null?+(r.gross-r.hc).toFixed(1):'—';save()}
   if(t.id==='mem-q'){const q=t.value.trim();document.querySelectorAll('.mc').forEach(c=>c.hidden=!!q&&!c.dataset.name.includes(q))}
   if(t.id==='avg-new'){const v=+t.value;$('#hc-prev').textContent=v?`初回HC目安：${Math.max(0,v-72)}`:''}
