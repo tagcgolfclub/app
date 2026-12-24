@@ -270,7 +270,6 @@ const TABS=[
   ['schedule','予定','<path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'],
   ['pairing','組合せ','<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 3-5 6-5s4 1 4 3"/>'],
   ['results','成績','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
-  ['ranking','年間','<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM5 5H3v2a3 3 0 0 0 4 3M19 5h2v2a3 3 0 0 1-4 3M12 13v4M8 21h8M9 17h6"/>'],
   ['members','メンバー','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'],
   ['admin','設定','<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',true]];
 let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,showOld=false;
@@ -278,7 +277,7 @@ let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,sh
 function route(){
   const h=location.hash.slice(1);
   const ci=h.match(/^checkin-(\d+)$/),m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
-  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
+  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
   if(view==='admin'&&!S.admin)view='schedule';
   draft=null;pdraft=null;render();scrollTo(0,0);
 }
@@ -551,14 +550,16 @@ function autoPair(e){
   e.pairing=groups.map((g,i)=>({side:i<half?'OUT':'IN',time:times[i<half?i:i-half],ids:g}));
 }
 
+function resTabs(){return`<div class="seg">${[['month','月間'],['year','年間ポイント'],['boards','いろいろランキング'],...(S.admin?[['money','お金']]:[])].map(([k,l])=>`<button data-act="rktab" data-k="${k}" aria-pressed="${rkTab===k}">${l}</button>`).join('')}</div>`}
 function vResults(){
+  if(rkTab!=='month'&&!draft)return vRanking();
   const list=S.events.filter(e=>!e.cancel&&(e.results||(S.admin&&(e.pairing||parse(e.date)<=today()))));
   let e=ev(selEv);if(!e||!list.includes(e))e=[...list].reverse().find(x=>x.results)||list.at(-1);
   if(!e)return'<h2>成績</h2><p>まだありません</p>';
   selEv=e.no;
   if(draft&&draft.no===e.no)return vEntry(e);
   const rows=rank(e);
-  return`<h2>月間成績</h2>${evPicker(list,e.no,'pickres')}
+  return`<h2>成績</h2>${resTabs()}${evPicker(list,e.no,'pickres')}
   <div class="card"><div class="note">第${e.no}回 ・ ${esc(e.course)}</div><h3 style="font-size:20px;margin:0">${fmt(e.date)}　${rows.length}名参加</h3>
   ${S.admin?`<div class="row" style="margin-top:10px"><button class="btn s" data-act="entry" data-no="${e.no}">${e.results?'結果を修正':'結果を入力'}</button>${e.results?`<button class="btn s o" data-act="copyres" data-no="${e.no}">LINE用にコピー</button>`:''}</div>`:''}
   </div>
@@ -595,7 +596,7 @@ function vEntry(e){
   <div class="row" style="position:sticky;bottom:72px;background:var(--bg);padding:8px 0"><button class="btn" style="flex:1" data-act="saveres">保存して順位を計算</button><button class="btn o" data-act="cancel">やめる</button></div>`;
 }
 
-let rkTab='year',rkY=0,rkOpen={},rkSel=null;
+let rkTab='month',rkY=0,rkOpen={},rkSel=null;
 function boards(y){
   const evs=S.events.filter(e=>e.results&&!e.cancel&&(!y||e.season===y));
   const P={};const g=id=>P[id]??={id,n:0,w:0,t3:0,p:0,gs:[],ns:[],bg:0,money:0};
@@ -644,8 +645,8 @@ function saveFee(){api('setFee',{fee:S.fee}).then(j=>j&&toast('出場費を保�
 function savePzPaid(e){api('setPzPaid',{eid:e.id,ids:e.pzPaid||[]})}
 function saveApaid(y){api('setApaid',{year:y,ids:S.apaid[y]||[]})}
 function vRanking(){
-  const tabs=`<div class="seg">${[['year','年間ポイント'],['boards','いろいろランキング'],...(S.admin?[['money','お金']]:[])].map(([k,l])=>`<button data-act="rktab" data-k="${k}" aria-pressed="${rkTab===k}">${l}</button>`).join('')}</div>`;
-  if(rkTab==='boards')return`<h2>いろいろランキング</h2>${tabs}${vBoards()}`;
+  const tabs=`<h2>成績</h2>`+resTabs();
+  if(rkTab==='boards')return`${tabs}${vBoards()}`;
   if(rkTab==='money'&&S.admin)return tabs+vMoney();
   return tabs+vRankYear();
 }
@@ -887,7 +888,7 @@ document.addEventListener('click',ev2=>{
   else if(a==='rksel'){rkSel=b.dataset.k||null;render();scrollTo(0,0)}
   else if(a==='rkmore'){rkOpen[b.dataset.k]=!rkOpen[b.dataset.k];render()}
   else if(a==='openpair'){selEv=no;go('pairing')}
-  else if(a==='openres'){selEv=no;go('results')}
+  else if(a==='openres'){selEv=no;rkTab='month';go('results')}
   else if(a==='pickpair'||a==='pickres'){selEv=no;draft=null;render()}
   else if(a==='pedit'){pdraft={no,groups:(e.pairing||[{side:'OUT',time:'9:10',ids:[]}]).map(g=>({side:g.side,time:g.time,ids:[...g.ids]}))};render();scrollTo(0,0)}
   else if(a==='pcancel'){pdraft=null;render()}
