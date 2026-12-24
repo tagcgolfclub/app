@@ -143,6 +143,7 @@ nav a[aria-current=page]{color:var(--g)}
 .names a.chip{background:var(--g2);border-radius:6px;padding:2px 8px;font-size:14px;color:inherit;text-decoration:none}.names.n a.chip{background:var(--red2)}.names.u a.chip{background:transparent;border:1px dashed var(--line)}
 #chart{position:relative;touch-action:pan-y}.ch-tip{position:absolute;top:0;width:160px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none}
 .gh.pe{gap:6px;flex-wrap:wrap}.gh.pe select,.gh.pe input{min-height:36px;padding:2px 6px;font-size:16px}.gc li select{min-height:36px;font-size:14px;padding:2px 4px;max-width:120px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;min-height:112px}.tile:focus-visible{outline:3px solid var(--g)}.tile .th{font-size:13px;font-weight:700;color:var(--mute)}.tile .tv{font-size:22px;font-weight:900;color:var(--g);margin-top:2px}.tile .tn{font-size:15px;font-weight:700;line-height:1.3}.tile .tm{font-size:12px;color:var(--mute);margin-top:auto}
 .brd{width:100%}.brd td{padding:7px 4px;border-bottom:1px dashed var(--line,#e5e7eb)}.brd td:first-child{width:40px}.brd td.pt{text-align:right;white-space:nowrap}.brd tr:last-child td{border-bottom:0}
 body.busy header::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:40%;background:var(--gold);animation:ld 1s linear infinite}@keyframes ld{from{left:-40%}to{left:100%}}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
@@ -490,7 +491,7 @@ function vEntry(e){
   <div class="row" style="position:sticky;bottom:72px;background:var(--bg);padding:8px 0"><button class="btn" style="flex:1" data-act="saveres">保存して順位を計算</button><button class="btn o" data-act="cancel">やめる</button></div>`;
 }
 
-let rkTab='year',rkY=0,rkOpen={};
+let rkTab='year',rkY=0,rkOpen={},rkSel=null;
 function boards(y){
   const evs=S.events.filter(e=>e.results&&!e.cancel&&(!y||e.season===y));
   const P={};const g=id=>P[id]??={id,n:0,w:0,t3:0,p:0,gs:[],ns:[],bg:0,money:0};
@@ -520,12 +521,19 @@ function boards(y){
 function vBoards(){
   const y=rkY,B=boards(y);
   const seg=`<div class="seg">${[0,...years().filter(s=>season(s).some(e=>e.results))].map(s=>`<button data-act="rky" data-y="${s}" aria-pressed="${s===y}">${s?s+'年':'通算'}</button>`).join('')}</div>`;
-  return seg+B.map(b=>{const open=rkOpen[b.k],L=b.l,show=L.slice(0,open?20:5);let rk=0,prev=null;const ranks=L.map((r,i)=>{if(r.v!==prev){rk=i+1;prev=r.v}return rk});
-    const mi=S.me?L.findIndex(r=>r.id===S.me):-1;
-    return`<div class="card"><h3>${b.h}</h3>${b.note?`<p class="note" style="margin:-4px 0 6px">${b.note}</p>`:''}${L.length?`<table class="brd"><tbody>${show.map((r,i)=>`<tr class="${r.id===S.me?'me':''}"><td><span class="rk ${ranks[i]<=3?'r'+ranks[i]:''}">${ranks[i]}</span></td><td>${nl(r.id)}${r.sub?` <small class="note">${r.sub}</small>`:''}</td><td class="pt">${r.t}</td></tr>`).join('')}
-    ${mi>=show.length?`<tr class="me"><td><span class="rk">${ranks[mi]}</span></td><td>${nl(L[mi].id)}${L[mi].sub?` <small class="note">${L[mi].sub}</small>`:''}</td><td class="pt">${L[mi].t}</td></tr>`:''}</tbody></table>
-    ${L.length>5?`<button class="back" data-act="rkmore" data-k="${b.k}">${open?'閉じる':'もっと見る'}</button>`:''}`:'<p class="note">まだありません</p>'}</div>`}).join('')
-  +`<p class="note">2024年の記録はポイントだけなので、スコアのランキングには入っていません。</p>`;
+  const rankOf=L=>{let rk=0,prev=null;return L.map((r,i)=>{if(r.v!==prev){rk=i+1;prev=r.v}return rk})};
+  const short=h=>h.replace(/（.*?）/,'').replace('の回数','');
+  const sel=B.find(b=>b.k===rkSel);
+  if(!sel)return seg+`<p class="note" style="margin:2px 2px 8px">各部門の1位です。押すとその部門の順位を全部見られます。</p><div class="tiles">${B.map(b=>{const L=b.l,R=rankOf(L);if(!L.length)return`<button class="tile" data-act="rksel" data-k="${b.k}"><span class="th">${short(b.h)}</span><span class="tn note">まだありません</span></button>`;
+    const lead=L.filter((r,i)=>R[i]===1),mi=S.me?L.findIndex(r=>r.id===S.me):-1;
+    return`<button class="tile" data-act="rksel" data-k="${b.k}"><span class="th">${short(b.h)}</span><span class="tv">${L[0].t}</span><span class="tn">${esc(nm(lead[0].id))}${lead.length>1?` <small class="note">ほか${lead.length-1}人</small>`:''}</span><span class="tm">${mi>=0?`あなた：${R[mi]}位`:'&nbsp;'}</span></button>`}).join('')}</div>
+  <p class="note">2024年の記録はポイントだけなので、スコアのランキングには入っていません。</p>`;
+  const L=sel.l,R=rankOf(L),show=L.slice(0,rkOpen[sel.k]?L.length:20),mi=S.me?L.findIndex(r=>r.id===S.me):-1;
+  return seg+`<button class="back" data-act="rksel" data-k="">‹ 部門の一覧に戻る</button>
+  <div class="card"><h3>${sel.h}</h3>${sel.note?`<p class="note" style="margin:-4px 0 6px">${sel.note}</p>`:''}${L.length?`<table class="brd"><tbody>${show.map((r,i)=>`<tr class="${r.id===S.me?'me':''}"><td><span class="rk ${R[i]<=3?'r'+R[i]:''}">${R[i]}</span></td><td>${nl(r.id)}${r.sub?` <small class="note">${r.sub}</small>`:''}</td><td class="pt">${r.t}</td></tr>`).join('')}
+    ${mi>=show.length?`<tr class="me"><td><span class="rk">${R[mi]}</span></td><td>${nl(L[mi].id)}${L[mi].sub?` <small class="note">${L[mi].sub}</small>`:''}</td><td class="pt">${L[mi].t}</td></tr>`:''}</tbody></table>
+    ${L.length>20?`<button class="back" data-act="rkmore" data-k="${sel.k}">${rkOpen[sel.k]?'上位20人だけにする':`全員を見る（${L.length}人）`}</button>`:''}`:'<p class="note">まだありません</p>'}</div>
+  <div class="seg">${B.map(b=>`<button data-act="rksel" data-k="${b.k}" aria-pressed="${b.k===sel.k}">${short(b.h)}</button>`).join('')}</div>`;
 }
 function vRanking(){
   const tabs=`<div class="seg">${[['year','年間ポイント'],['boards','いろいろランキング']].map(([k,l])=>`<button data-act="rktab" data-k="${k}" aria-pressed="${rkTab===k}">${l}</button>`).join('')}</div>`;
@@ -725,6 +733,7 @@ document.addEventListener('click',ev2=>{
   else if(a==='year'){selYear=+b.dataset.y;render()}
   else if(a==='rktab'){rkTab=b.dataset.k;render()}
   else if(a==='rky'){rkY=+b.dataset.y;rkOpen={};render()}
+  else if(a==='rksel'){rkSel=b.dataset.k||null;render();scrollTo(0,0)}
   else if(a==='rkmore'){rkOpen[b.dataset.k]=!rkOpen[b.dataset.k];render()}
   else if(a==='openpair'){selEv=no;go('pairing')}
   else if(a==='openres'){selEv=no;go('results')}
