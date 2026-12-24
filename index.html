@@ -454,7 +454,9 @@ function vEntry(e){
   return`<h2>結果入力 ・ 第${e.no}回</h2>
   <div class="card">
     <p style="margin:0 0 10px">ゴルフ場の紙の集計表を見ながらグロスを入力します。ネットと順位は自動で計算され、スプレッドシートの「成績」シートにも書き込まれます。</p>
+    <div class="row" style="margin-top:8px"><label class="btn s" for="ocr" style="display:inline-flex;align-items:center">集計表の写真を読み取る</label><input type="file" id="ocr" accept="image/*" hidden></div>
     ${draft.msg?`<div class="${draft.bad?'warn':'note'}" style="margin-top:8px">${esc(draft.msg)}</div>`:''}
+    <p class="note" style="margin:6px 0 0">写真の文字をGoogleで読み取り、名簿の名前に合う行のスコアを入れます。読み間違いがあるので、保存の前に必ず紙と見比べてください。</p>
   </div>
   <div class="card">
     ${draft.fx?`<div class="note" style="margin-bottom:8px">この回は以前の記録のポイントをそのまま使っています。スコアを足しても、ポイントは右の「P」の値のままです。<button class="back" data-act="recalc">ネット順でポイントを計算し直す</button></div>`:''}
@@ -494,7 +496,7 @@ function boards(y){
     {k:'p',h:'獲得ポイント（出場賞なし）',l:top(L,o=>o.p,v=>v,0,'P')},
     {k:'st',h:'連続出場（最長）',l:top(L.map(o=>({...o,st:streak[o.id]||0})).filter(o=>o.st>1),o=>o.st,v=>v,0,'回')},
   ];
-  if(L.some(o=>o.money))B.push({k:'m',h:'賞金',l:top(L.filter(o=>o.money),o=>o.money,yen,0)});
+  if(evs.some(e=>(e.prizes||[]).some(v=>+v>0)))B.push({k:'m',h:'賞金',note:'月間賞金を入れた回と年間賞金の合計です',l:top(L.filter(o=>o.money),o=>o.money,yen,0)});
   return B;
 }
 function vBoards(){
@@ -753,23 +755,29 @@ async function shrink(f){
   return new Promise(r=>c.toBlob(r,'image/jpeg',.85));
 }
 const norm=x=>String(x||'').replace(/[\s　・.]/g,'');
+function parseOcr(t){
+  const z=x=>String(x).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  const lines=z(t).split(/\r?\n/);const out=[];
+  S.members.forEach(m=>{const k=norm(m.name);if(k.length<2)return;
+    const re=new RegExp([...k].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s　・]*'));
+    const i=lines.findIndex(l=>re.test(l));if(i<0)return;
+    const mt=lines[i].match(re);let rest=lines[i].slice(mt.index+mt[0].length);let nums=(rest.match(/\d+/g)||[]).map(Number);
+    if(!nums.length&&lines[i+1])nums=(lines[i+1].match(/\d+/g)||[]).map(Number);
+    let o=null,n=null,g=null;
+    for(let a=0;a<nums.length&&g==null;a++)for(let b=a+1;b<nums.length;b++){const x=nums[a],y=nums[b];if(x>=25&&x<=80&&y>=25&&y<=80&&nums.includes(x+y)){o=x;n=y;g=x+y;break}}
+    if(g==null)g=nums.find(v=>v>=60&&v<=150)??null;
+    out.push({name:m.name,out:o,in:n,gross:g,hc:null})});
+  return out;
+}
 async function readSheet(f){
   const d=draft;if(!d)return;
   const msg=(m,bad)=>{d.msg=m;d.bad=bad;if(draft===d)render()};
-  msg('写真を読み取っています…（20〜40秒ほどかかります）');
-  let sample=null;
-  try{sample=await window.claude?.use?.('sample')}catch(e){}
-  try{if(sample&&!(await sample.limits()).images)sample=null}catch(e){sample=null}
-  if(!sample){msg('この画面では写真の読み取りが使えません。Claudeのアプリかブラウザで開き直してください。',true);return}
+  msg('写真を読み取っています…（10〜30秒ほどかかります）');
   try{
-    const img=await shrink(f);
-    const e=ev(d.no);
-    const prompt=`これはゴルフ場が出したゴルフコンペの成績集計表の写真です。各プレーヤーについて、氏名、OUT(前半9H)とIN(後半9H)のスコア、グロス(合計)、ハンデキャップ(HC)を読み取ってください。
-氏名は次の名簿の表記に合わせてください。名簿に無い人は写真のとおりに書いてください。
-名簿: ${S.members.map(m=>m.name).join('、')}
-回答はJSON配列だけにしてください。形式: [{"name":"氏名","out":数値またはnull,"in":数値またはnull,"gross":数値またはnull,"hc":数値またはnull}]
-読めない数字や書かれていない項目はnullにしてください。推測で数字を作らないでください。`;
-    const arr=await sample.json(prompt,{images:[img],modelTier:'default'});
+    const blob=await shrink(f);const e=ev(d.no);
+    const img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
+    const j=await api('ocrSheet',{image:img});if(!j){msg('読み取りに失敗しました。',true);return}
+    const arr=parseOcr(String(j.result||''));
     if(!Array.isArray(arr)||!arr.length){msg('表の中にスコアが見つかりませんでした。撮り直してみてください。',true);return}
     const side={};(e?.pairing||[]).forEach(g=>g.ids.forEach(id=>side[id]=g.side));
     const miss=[],noGross=[];let ok=0;
