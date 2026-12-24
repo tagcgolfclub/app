@@ -140,6 +140,7 @@ nav a[aria-current=page]{color:var(--g)}
 .yen{display:block;font-size:12px;font-weight:700;color:light-dark(#8a6500,#f5cf4a)}
 .sumt{width:100%;font-size:14px}.sumt td,.sumt td:first-child{width:auto;text-align:left;padding:7px 2px;border-bottom:1px dashed var(--line)}.sumt td.pt{text-align:right!important;white-space:nowrap;font-weight:700}.sumt tr:last-child td{border-bottom:0}.stat.sm b{font-size:17px!important}
 .mt{width:100%;font-size:13px}.mt th{font-size:11px;color:var(--mute);font-weight:700;text-align:right;padding:6px 3px}.mt th:first-child,.mt td:first-child{text-align:left}.mt td{text-align:right;padding:7px 3px;border-bottom:1px dashed var(--line);white-space:nowrap}.mt td.bad{color:#b42318;font-weight:700}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}.wx{display:flex;gap:12px;align-items:center}.wx .wi{font-size:40px;line-height:1}.wxh{display:flex;gap:6px;margin-top:10px;overflow-x:auto}.wxh div{flex:1;min-width:58px;text-align:center;background:var(--bg);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;gap:2px}.wxh span{font-size:20px}.ntc{padding:8px 0;border-bottom:1px dashed var(--line)}.ntc:last-of-type{border-bottom:0}
 .paid{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fdecea;color:#7a1d14;font-size:14px}.paid.ok{background:#e3efe6;color:#0f5132}.hero .paid{background:rgba(255,255,255,.14);color:#fff}
 .ci{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.ci:last-child{border-bottom:0}.ci span{font-size:16px;font-weight:700}.cib{min-width:108px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:15px;color:var(--mute)}.cib.on{background:var(--g);border-color:var(--g);color:#fff}
 .pzr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.pzr label{font-size:13px;color:var(--mute)}.pzr input{width:100%;margin-top:2px}
@@ -291,6 +292,7 @@ function render(){
   $('#app').innerHTML=({schedule:vSchedule,event:vEvent,checkin:vCheckin,pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
   if(view==='member')drawChart();
+  fillWx();
 }
 
 const hasPin=m=>m?.hasPin??!!m?.mpin;
@@ -320,6 +322,7 @@ function vSchedule(){
     ${lastDone?`<div class="row" style="margin-top:12px"><button class="btn s o" style="background:#fff;border-color:#fff;flex:1" data-act="openres" data-no="${lastDone.no}">前回（第${lastDone.no}回 ${parse(lastDone.date).getMonth()+1}/${parse(lastDone.date).getDate()}）の結果を見る</button></div>`:''}
   </section>
   ${S.admin?vLog():''}
+  ${noticeCard()}
   ${S.admin?'<div class="note" style="margin:10px 2px">幹事の方へ：下の「予定を追加」で次の回を入れると、メンバーのトップ画面に出欠ボタンが出ます。</div>':''}
   ${vYear(y)}`;
   return`<section class="card hero">
@@ -334,6 +337,8 @@ function vSchedule(){
     <div class="row" style="margin-top:12px;font-size:14px;justify-content:space-between"><span>参加 <b>${c.y}</b>名 ・ 不参加 ${c.n} ・ 未定 ${c.m}</span><span class="row" style="gap:6px">${S.admin&&days<=1?`<button class="btn s o" style="background:var(--gold);border-color:var(--gold);color:#1b1500" data-go="checkin-${n.no}">受付</button>`:''}<button class="btn s o" style="background:#fff;border-color:#fff" data-go="event-${n.no}">詳細</button></span></div>
   </section>
   ${S.admin?vLog():''}
+  ${noticeCard()}
+  ${infoCard(n)}
   ${homePair(n)}
   ${vYear(y)}`;
 }
@@ -376,6 +381,7 @@ function vEvent(){
     ${S.admin?`<div class="row" style="margin-top:12px"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
     ${S.admin&&!e.cancel?`<div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-go="checkin-${e.no}">当日の受付（出場費の受け取り）</button></div>`:''}
   </div>
+  ${infoCard(e,true)}
   ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}${myPaid(e)}</div>`:myPaid(e)?`<div class="card" style="padding:4px 16px 14px">${myPaid(e)}</div>`:''}
   <div class="card"><h3>出欠状況</h3>
     <div class="stat"><div><b>${c.y}</b><span>参加</span></div><div><b>${c.n+c.m}</b><span>不参加・未定</span></div><div><b>${c.u}</b><span>未回答</span></div></div>
@@ -409,6 +415,53 @@ function vCheckin(){
 function myPaid(e){if(!meOk()||e.cancel)return'';const v=(e.paid||{})[S.me],d=Math.round((parse(e.date)-today())/864e5);
   if(v!=null)return`<div class="paid ok">出場費 <b>✓ 支払い済み</b>（${yen(v)}）</div>`;
   if(d<=0&&Object.keys(e.paid||{}).length)return`<div class="paid">出場費 <b>まだ受け取っていません</b>（${yen(feeOf(e))}）</div>`;return''}
+/* お知らせ・コース情報・天気 */
+const crs=e=>((S.courses||{})[e.course])||{};
+const WXC=c=>c===0?['☀️','快晴']:c<=2?['🌤️','晴れ']:c===3?['☁️','くもり']:c<=48?['🌫️','霧']:c<=57?['🌦️','霧雨']:c<=67?['☔','雨']:c<=77?['❄️','雪']:c<=82?['🌦️','にわか雨']:c<=86?['🌨️','にわか雪']:['⛈️','雷雨'];
+const WX={};
+async function geo(addr){
+  const m=String(addr||'').match(/@?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);if(m)return{lat:+m[1],lon:+m[2]};
+  const a=String(addr||'').replace(/\s/g,''),pm=a.match(/^(.{2,3}?[都道府県])/),pref=pm?pm[1]:'';
+  const mm=a.slice(pref.length).match(/^(.+?郡)?(.+?[市町村])/);if(!mm)return null;
+  for(const name of [mm[2].replace(/[市町村]$/,''),mm[2]]){
+    const j=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&language=ja&count=10').then(r=>r.json());
+    const L=(j.results||[]).filter(x=>x.country_code==='JP'&&(!pref||x.admin1===pref));if(L[0])return{lat:L[0].latitude,lon:L[0].longitude}}
+  return null;
+}
+async function wxFor(e){
+  const c=crs(e),k=e.date+'|'+c.addr;if(WX[k])return WX[k];
+  return WX[k]=(async()=>{const g=await geo(c.addr);if(!g)return{err:'場所が分かりません'};
+    const j=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&hourly=weather_code,temperature_2m,precipitation_probability&timezone=Asia%2FTokyo&wind_speed_unit=ms&start_date=${e.date}&end_date=${e.date}`).then(r=>r.json());
+    if(!j.daily)return{err:'まだ予報が出ていません'};return j})().catch(()=>({err:'天気予報を読み込めませんでした'}));
+}
+function fillWx(){document.querySelectorAll('[data-wx]').forEach(async el=>{const e=ev(+el.dataset.wx);if(!e)return;const j=await wxFor(e);if(!el.isConnected)return;
+  if(j.err){el.innerHTML=`<span class="note">${esc(j.err)}</span>`;return}
+  const d=j.daily,[ic,lb]=WXC(d.weather_code[0]),H=j.hourly,hs=[7,9,11,13,15].map(h=>H.time.findIndex(t=>t.endsWith(String(h).padStart(2,'0')+':00'))).filter(i=>i>=0);
+  el.innerHTML=`<div class="wx"><span class="wi">${ic}</span><div><b>${lb}</b>　${Math.round(d.temperature_2m_max[0])}℃ / ${Math.round(d.temperature_2m_min[0])}℃<br><small>降水確率 ${d.precipitation_probability_max[0]??'—'}% ・ 風 最大${Math.round(d.wind_speed_10m_max[0])}m/s</small></div></div>
+  <div class="wxh">${hs.map(i=>`<div><small>${+H.time[i].slice(11,13)}時</small><span>${WXC(H.weather_code[i])[0]}</span><small>${Math.round(H.temperature_2m[i])}℃ ${H.precipitation_probability[i]??''}%</small></div>`).join('')}</div>`})}
+function infoCard(e,edit){
+  const c=crs(e),d=Math.round((parse(e.date)-today())/864e5),dest=c.addr||e.course;
+  const route=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+  const url=/^https:\/\//.test(c.url||'')?c.url:'';
+  return`<div class="card"><h3>${esc(e.course)}</h3>
+  ${c.addr?`<p class="note" style="margin:-4px 0 8px">${esc(c.addr.replace(/@?-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+/,'').trim())}</p>`:''}
+  <div class="row">${url?`<a class="btn s o" href="${esc(url)}" target="_blank" rel="noopener">ゴルフ場のホームページ</a>`:''}<a class="btn s o" href="${route}" target="_blank" rel="noopener">ルート案内（Googleマップ）</a></div>
+  ${!e.cancel&&d>=0&&d<=15?(c.addr?`<p style="margin:12px 0 4px;font-weight:700">当日の天気予報</p><div data-wx="${e.no}"><span class="note">読み込み中…</span></div>`:`<p class="note" style="margin:10px 0 0">住所が入ると、当日の天気予報が出ます。</p>`):!e.cancel&&d>15?'<p class="note" style="margin:10px 0 0">天気予報は開催の約2週間前から出ます。</p>':''}
+  ${edit&&S.admin?`<details style="margin-top:12px"><summary class="note" style="cursor:pointer">コースの情報を入れる（幹事）</summary>
+    <label class="note">ホームページのアドレス<input type="url" id="cr-url" value="${esc(c.url||'')}" placeholder="https://…" style="width:100%"></label>
+    <label class="note">住所（天気予報とルート案内に使います）<input type="text" id="cr-addr" value="${esc(c.addr||'')}" placeholder="茨城県笠間市…" style="width:100%"></label>
+    <button class="btn s" style="margin-top:8px" data-act="crsave" data-no="${e.no}">保存</button>
+    <p class="note" style="margin:6px 0 0">同じコース名の回すべてに使われます。</p></details>`:''}
+  </div>`;
+}
+function noticeCard(){
+  const N=(S.notices||[]).slice().sort((a,b)=>b.date<a.date?-1:1);
+  if(!N.length&&!S.admin)return'';
+  return`<div class="card"><h3>運営からのお知らせ</h3>${N.map(n=>`<div class="ntc"><small class="note">${sd(n.date.slice(0,10))}</small><div>${esc(n.text).replace(/\n/g,'<br>')}</div>${S.admin?`<button class="back" data-act="ntdel" data-id="${n.id}">削除</button>`:''}</div>`).join('')||'<p class="note">まだありません</p>'}
+  ${S.admin?`<textarea id="nt-text" rows="3" placeholder="例：1月は集合時間が8:30です" style="width:100%;margin-top:8px"></textarea><button class="btn s" style="margin-top:6px" data-act="ntadd">お知らせを出す</button>`:''}</div>`;
+}
+function saveCourse(name){const c=S.courses[name];api('setCourse',{name,url:c.url,addr:c.addr}).then(j=>j&&toast('コースの情報を保存しました'))}
+function saveNotice(n,del){api(del?'delNotice':'addNotice',del?{id:n.id}:{text:n.text}).then(j=>j&&toast(del?'削除しました':'お知らせを出しました'))}
 function setPaid(e,id,v){(e.paid??={});if(v==null)delete e.paid[id];else e.paid[id]=v;api('setPaid',{eid:e.id,mid:id,amount:v??0})}
 function evPicker(list,cur,act){
   const i=list.findIndex(e=>e.no===cur),pv=list[i-1],nx=list[i+1];
@@ -798,6 +851,9 @@ document.addEventListener('click',ev2=>{
   else if(a==='rktab'){rkTab=b.dataset.k;render()}
   else if(a==='pzpaid'){const id=b.dataset.mid;if(b.dataset.y){const y=+b.dataset.y,A=((S.apaid??={})[y]??=[]),i=A.indexOf(id);i>=0?A.splice(i,1):A.push(id);saveApaid(y)}else{const A=(e.pzPaid??=[]),i=A.indexOf(id);i>=0?A.splice(i,1):A.push(id);savePzPaid(e)}render()}
   else if(a==='paid'){const id=b.dataset.mid;setPaid(e,id,e.paid?.[id]!=null?null:feeOf(e));render()}
+  else if(a==='crsave'){const u=$('#cr-url').value.trim(),ad=$('#cr-addr').value.trim();if(u&&!/^https:\/\//.test(u)){toast('アドレスは https:// で始まるものを入れてください');return}(S.courses??={})[e.course]={url:u,addr:ad};Object.keys(WX).forEach(k=>delete WX[k]);saveCourse(e.course);render()}
+  else if(a==='ntadd'){const t=$('#nt-text').value.trim();if(!t){toast('お知らせの文を入れてください');return}const n={id:'n'+Date.now().toString(36),date:new Date().toISOString(),text:t};(S.notices??=[]).push(n);saveNotice(n);render()}
+  else if(a==='ntdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと削除';return}const id=b.dataset.id;S.notices=(S.notices||[]).filter(n=>n.id!==id);saveNotice({id},true);render()}
   else if(a==='my'){mY=+b.dataset.y;render()}
   else if(a==='poolfill'){const e=ev(no);e.pool=(+e.pool||0)+money(e).rest;savePz(e);render()}
   else if(a==='rky'){rkY=+b.dataset.y;rkOpen={};render()}
