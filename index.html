@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAGC会</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f5132"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TAGC会">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f2,#0c1410);--card:light-dark(#fff,#15201a);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5d6b62,#9aaba0);
+--line:light-dark(#dfe5dd,#26332b);--g:#0f5132;--g2:light-dark(#e3efe6,#1b3326);--gold:#c99a06;--gold2:light-dark(#fff4cc,#3a3010);--red:#b42318;--red2:light-dark(#fde8e6,#3b1714);--blue:#1d4ed8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
+.hw{max-width:720px;margin:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:22px;letter-spacing:.02em;flex:1}
+.logo small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.mode{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.mode button{border:0;background:none;color:#fff;padding:8px 14px;border-radius:999px;min-height:38px;font-size:14px;font-weight:700}
+.mode button[aria-pressed=true]{background:#fff;color:var(--g)}
+main{max-width:720px;margin:auto;padding:0 14px}
+h2{font-size:22px;line-height:1.2;margin:22px 2px 10px}
+h3{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.hero{background:var(--g);color:#fff;border:0;margin-top:-2px;border-radius:0 0 22px 22px;margin-inline:-14px;padding:6px 20px 22px}
+.hero .no{font-size:14px;opacity:.85}
+.hero .dt{font-size:40px;font-weight:900;line-height:1.05;margin:4px 0}
+.hero .dt span{font-size:18px;font-weight:700;margin-left:6px}
+.hero .co{font-size:17px;font-weight:700}
+.hero .cd{display:inline-block;margin-top:10px;background:var(--gold);color:#1b1500;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px}
+.rsvp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.rsvp button{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;min-height:52px;font-weight:700;font-size:16px}
+.card:not(.hero) .rsvp button{border-color:var(--line);color:var(--ink);background:var(--card)}
+.rsvp button[aria-pressed=true]{background:#fff;color:var(--g);border-color:#fff}
+.card:not(.hero) .rsvp button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.who{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.who select{flex:1}
+select,input[type=number],input[type=text],input[type=date],input[type=search]{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
+.hero select{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.hero select option{color:#000}
+.hero .who .btn.o{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.hero .who .btn:not(.o){background:#fff;color:var(--g)}
+.list{list-style:none;margin:0;padding:0}
+.ev{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.ev:last-child{border-bottom:0}
+.ev .m{text-align:center;background:var(--g2);border-radius:10px;padding:4px 0;font-weight:900;font-size:20px;line-height:1.1}
+.ev .m small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.ev b{display:block;font-size:15px}
+.ev span{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.t-done{background:var(--g2);color:var(--g)}
+.t-open{background:var(--gold2);color:light-dark(#7a5d00,#f5cf4a)}
+.t-me{background:var(--g);color:#fff}
+.t-no{background:var(--red2);color:var(--red)}
+:root[data-theme=dark] .t-done,.dk .t-done{color:#7fd3a3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .t-done{color:#7fd3a3}}
+:root[data-theme=dark] .t-done{color:#7fd3a3}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x mandatory}
+.seg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px;font-weight:700;scroll-snap-align:start}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.grp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:420px){.grp{grid-template-columns:minmax(0,1fr)}}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gc .gh{display:flex;justify-content:space-between;align-items:center;background:var(--g2);padding:8px 12px;font-weight:900}
+.gc .gh span{font-size:13px;font-weight:700}
+.side{font-size:12px;border-radius:5px;padding:1px 6px;margin-right:6px;color:#fff;background:var(--g)}
+.side.in{background:var(--blue)}
+.gc ol{list-style:none;margin:0;padding:4px 12px 8px}
+.gc li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);gap:8px}
+.gc li:last-child{border:0}
+.gc li.me{font-weight:900;color:var(--g)}
+.hc{font-weight:900;font-variant-numeric:tabular-nums}
+.tee{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);margin-right:6px;vertical-align:middle}
+.tee.w{background:#fff}.tee.b{background:#1e40af;border-color:#1e40af}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mute);font-weight:700;text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td:first-child,th:first-child{text-align:center;width:44px}
+tr.top td{background:var(--gold2)}
+tr.me td{font-weight:900}
+.rk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:900}
+.r1{background:var(--gold);color:#1b1500}.r2{background:#b8c0c8;color:#111}.r3{background:#c47a3b;color:#fff}
+.pt{font-weight:900;color:var(--g)}
+:root[data-theme=dark] .pt{color:#7fd3a3}
+.btn{border:0;background:var(--g);color:#fff;border-radius:12px;min-height:46px;padding:8px 16px;font-weight:700}
+.btn.o{background:var(--card);color:var(--g);border:2px solid var(--g)}
+:root[data-theme=dark] .btn.o{color:#7fd3a3;border-color:#7fd3a3}
+.btn.s{min-height:40px;font-size:14px;padding:6px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mute)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stat div{background:var(--g2);border-radius:12px;padding:8px 4px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:12px;color:var(--mute)}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.names span{background:var(--g2);border-radius:6px;padding:2px 8px;font-size:14px}
+.names.n span{background:var(--red2)}
+.names.u span{background:transparent;border:1px dashed var(--line)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) 66px 58px 58px 46px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.entry input{width:100%;padding:6px 4px;text-align:center}
+.entry .h{font-size:12px;color:var(--mute);text-align:center}
+.entry .nm{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.entry .nt{font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.warn{background:var(--red2);color:var(--red);border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0}
+.rules li{margin:2px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{flex:1;max-width:144px;text-align:center;text-decoration:none;color:var(--mute);font-size:12px;font-weight:700;padding:8px 0 10px;min-height:56px}
+nav a svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+nav a[aria-current=page]{color:var(--g)}
+:root[data-theme=dark] nav a[aria-current=page]{color:#7fd3a3}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mem input{width:100%;text-align:center}
+.chk{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
+.chk input{width:20px;height:20px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:8}.ov[hidden]{display:none}.dlg{width:min(360px,100%);margin:0}
+.pick{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin:0 0 4px}.pick .btn{padding:0;font-size:24px;line-height:1}.pick .btn:disabled{opacity:.3}.pick select{width:100%;font-weight:700}
+.ans{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--g2)}
+.ans span{font-size:14px}.ans b{font-size:22px;flex:1}
+.hero .ans{background:rgba(255,255,255,.14)}.hero .ans .btn{background:#fff;border-color:#fff;color:var(--g)}
+.hero .btn.o{background:#fff;border-color:#fff;color:var(--g)}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.my{border:2px solid var(--g);background:var(--g2)}.my-t{font-size:22px;font-weight:900;line-height:1.3;margin-top:2px}.my-t .side{font-size:14px;vertical-align:middle}
+.av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:900;flex:none;object-fit:cover}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.mc{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:68px}
+.mc[hidden]{display:none}.mc b{display:block;font-size:15px}.mc small{font-size:12px;color:var(--mute)}
+.prof{display:flex;gap:16px;align-items:center}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.sg div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.sg b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.sg span{display:block;font-size:12px;color:var(--mute)}.sg small{display:block;font-size:11px;color:var(--mute)}
+.yen{display:block;font-size:12px;font-weight:700;color:light-dark(#8a6500,#f5cf4a)}
+.pzr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.pzr label{font-size:13px;color:var(--mute)}.pzr input{width:100%;margin-top:2px}
+.nl{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.nl:hover{text-decoration-color:currentColor}
+.names a.chip{background:var(--g2);border-radius:6px;padding:2px 8px;font-size:14px;color:inherit;text-decoration:none}.names.n a.chip{background:var(--red2)}.names.u a.chip{background:transparent;border:1px dashed var(--line)}
+#chart{position:relative;touch-action:pan-y}.ch-tip{position:absolute;top:0;width:160px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none}
+.gh.pe{gap:6px;flex-wrap:wrap}.gh.pe select,.gh.pe input{min-height:36px;padding:2px 6px;font-size:16px}.gc li select{min-height:36px;font-size:14px;padding:2px 4px;max-width:120px}
+body.busy header::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:40%;background:var(--gold);animation:ld 1s linear infinite}@keyframes ld{from{left:-40%}to{left:100%}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.back{border:0;background:none;color:var(--g);font-weight:700;padding:10px 0;min-height:44px}
+:root[data-theme=dark] .back{color:#7fd3a3}
+.demo{font-size:12px;color:var(--mute);text-align:center;margin:20px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pt,:root:not([data-theme=light]) nav a[aria-current=page],:root:not([data-theme=light]) .back{color:#7fd3a3}:root:not([data-theme=light]) .btn.o{color:#7fd3a3;border-color:#7fd3a3}}
+</style>
+</head>
+<body>
+<header><div class="hw">
+<div class="logo">TAGC会<small>月例ハンデ戦</small></div>
+<div class="mode" role="group" aria-label="表示モード">
+<button id="m-mem" aria-pressed="true">メンバー</button>
+<button id="m-adm" aria-pressed="false">幹事</button>
+</div>
+</div></header>
+<main id="app"><p class="note" style="padding:20px 0">読み込み中…</p></main>
+<div class="ov" id="whod" hidden><form class="card dlg" id="whof"><h3>あなたはどなたですか</h3>
+<label style="font-weight:700;font-size:14px">名前<select id="who-sel" style="width:100%;margin-top:4px"></select></label>
+<p class="note" id="who-msg" style="margin:10px 0 6px"></p>
+<input type="password" id="who-pin" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="本人用の暗証番号" placeholder="4桁の数字" style="width:100%;font-size:22px;text-align:center;letter-spacing:.3em">
+<p class="warn" id="who-err" hidden></p>
+<div class="row" style="margin-top:12px"><button class="btn" style="flex:1">決定</button><button type="button" class="btn o" id="who-x">やめる</button></div></form></div>
+<div class="ov" id="pin" hidden><form class="card dlg" id="pinf"><h3>幹事メニューに入る</h3><p class="note" style="margin:0 0 10px">幹事だけが知っている合言葉を入れてください。</p><input type="password" id="pin-in" inputmode="numeric" autocomplete="off" aria-label="合言葉" style="width:100%;font-size:22px;text-align:center;letter-spacing:.3em"><p class="warn" id="pin-err" hidden>合言葉が違います</p><div class="row" style="margin-top:12px"><button class="btn" style="flex:1">入る</button><button type="button" class="btn o" id="pin-x">やめる</button></div></form></div>
+<div class="toast" id="toast"></div>
+<nav id="nav"></nav>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PTS=[15,12,9,7,6,5,4,3,2];
+const pts=i=>PTS[i]??1;
+const WD='日月火水木金土';
+const API='https://script.google.com/macros/s/AKfycbyHuhqAdxZ8g6g2D254QeSVwqTViBOte0O8dTFD_6wPGhUGjK7_jDwu_SSjYMhXuZTxBQ/exec';const BONUS_FROM=2026;
+const PK='tagc-prefs-v1';
+let K='';try{K=localStorage.getItem('tagc-key')||''}catch(e){}
+{const qk=new URLSearchParams(location.search).get('k');if(qk){K=qk;try{localStorage.setItem('tagc-key',K)}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}}
+const getURL=()=>API+'?k='+encodeURIComponent(K);
+
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+
+let S=null,P={};
+try{P=JSON.parse(localStorage.getItem(PK))||{}}catch(e){}
+function save(){if(!S)return;try{localStorage.setItem(PK,JSON.stringify({me:S.me,mpin:S.mpin,admin:S.admin,pin:S.pin}))}catch(e){}}
+function apply(d){
+  const keep=S?{me:S.me,mpin:S.mpin,admin:S.admin,pin:S.pin}:{me:P.me,mpin:P.mpin||'',admin:!!P.admin,pin:P.pin||''};
+  S={viewKey:S?.viewKey,pinDefault:S?.pinDefault,...d,...keep};S.unlocked=!!S.pin;if(!S.unlocked)S.admin=false;
+  if(!S.members.some(m=>m.id===S.me))S.me=null;
+  S.season=(nextEv()?.season)??today().getFullYear();
+  S.notify??={};S.log??=[];
+}
+let busyN=0;
+function busy(on){busyN+=on?1:-1;document.body.classList.toggle('busy',busyN>0)}
+async function load(){
+  if(API.startsWith('__')){$('#app').innerHTML='<p style="padding:20px 0">データの保存先（Apps ScriptのURL）がまだ設定されていません。</p>';return}
+  busy(true);
+  try{const r=await fetch(getURL());const j=await r.json();if(!j.ok&&j.error==='key'){keyScreen();return}if(!j.ok)throw new Error(j.error);apply(j.data);route()}
+  catch(e){$('#app').innerHTML=`<div class="card" style="margin-top:20px"><h3>読み込めませんでした</h3><p class="note">電波の良い所で、もう一度お試しください。</p><button class="btn" onclick="location.reload()">再読み込み</button></div>`}
+  finally{busy(false)}
+}
+function keyScreen(){
+  $('#nav').innerHTML='';
+  $('#app').innerHTML=`<form class="card" id="keyf" style="margin-top:20px"><h3>会の合言葉を入れてください</h3><p class="note">TAGC会のLINEグループで案内されている合言葉です。一度入れると、この端末では次から入力不要です。</p><input type="text" id="key-in" autocomplete="off" aria-label="会の合言葉" style="width:100%;font-size:20px;text-align:center">${K?'<p class="warn">合言葉が違うか、変更されています。</p>':''}<button class="btn" style="width:100%;margin-top:10px">開く</button></form>`;
+  $('#keyf').onsubmit=e=>{e.preventDefault();K=$('#key-in').value.trim();try{localStorage.setItem('tagc-key',K)}catch(x){}load()};
+}
+async function api(action,body={}){
+  busy(true);
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pin:S.pin,k:K,...body})});
+    const j=await r.json();
+    if(!j.ok){
+      if(j.error==='pin'){S.pin='';S.unlocked=false;S.admin=false;save();toast('合言葉が違うか、変更されています')}
+      else toast(j.error||'保存できませんでした');
+      if(j.error==='key'){keyScreen();return null}try{const g=await(await fetch(getURL())).json();if(g.ok)apply(g.data)}catch(e){}
+      render();return null;
+    }
+    apply(j.data);render();return j;
+  }catch(e){toast('通信できませんでした。もう一度お試しください');return null}
+  finally{busy(false)}
+}
+
+/* ---------- 計算 ---------- */
+const mem=id=>S.members.find(m=>m.id===id);
+const nm=id=>mem(id)?.name??'(不明)';
+const hcLabel=m=>m.hc==null?(m.note||'—'):m.hc;
+const white=m=>m&&((m.hc!=null&&m.hc>=15)||m.senior);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const fmt=s=>{const d=parse(s);return`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`};
+const ev=no=>S.events.find(e=>e.no==no);
+const season=y=>S.events.filter(e=>e.season==y);
+const years=()=>[...new Set(S.events.map(e=>e.season))].sort();
+const range=y=>{const l=season(y);return!l.length?'予定なし':l.length===1?`第${l[0].no}回`:`第${l[0].no}〜${l.at(-1).no}回`};
+function renumber(){const old=new Map(S.events.map(e=>[e,e.no]));S.events.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:old.get(a)-old.get(b));const b=Math.min(...old.values());S.events.forEach((e,i)=>{e.no=b+i;e.season=parse(e.date).getFullYear()})}
+const nextEv=()=>S.events.find(e=>parse(e.date)>=today()&&!e.results&&!e.cancel)||S.events.at(-1)||null;
+
+function rank(e){
+  if(!e.results)return[];
+  const fx=e.results.some(r=>r.pf!=null);
+  const rows=e.results.filter(r=>fx||r.gross>0&&r.hc!=null).map(r=>({...r,net:r.gross>0&&r.hc!=null?+(r.gross-r.hc).toFixed(1):null,cb:r.back>0&&r.hc!=null?r.back-r.hc/2:null}));
+  if(fx){rows.sort((a,b)=>b.pf-a.pf||(a.net??999)-(b.net??999)||(a.hc??99)-(b.hc??99));rows.forEach((r,i)=>{const p=rows[i-1];r.p=r.pf;r.pos=p&&p.pf===r.pf&&(r.net==null||p.net==null)?p.pos:i+1})}
+  else{rows.sort((a,b)=>a.net-b.net||a.hc-b.hc||((a.cb??99)-(b.cb??99)));
+  rows.forEach((r,i)=>{r.pos=i+1;r.p=pts(i)*(e.mult||1);const p=rows[i-1];if(p&&p.net===r.net&&p.hc===r.hc&&(p.cb==null||r.cb==null||p.cb===r.cb)){r.tie=p.tie=true}})}
+  return rows;
+}
+function annual(y){
+  const t={};
+  season(y).forEach(e=>rank(e).forEach(r=>{const o=t[r.id]??={id:r.id,n:0,p:0,w:0};o.n++;o.p+=r.p;if(r.pos===1)o.w++}));
+  return Object.values(t).map(o=>({...o,b:y<BONUS_FROM?0:o.n>=10?10:o.n>=6?5:0})).map(o=>({...o,tot:o.p+o.b})).sort((a,b)=>b.tot-a.tot||b.w-a.w||b.n-a.n);
+}
+
+/* ---------- 画面 ---------- */
+const TABS=[
+  ['schedule','予定','<path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'],
+  ['pairing','組合せ','<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 3-5 6-5s4 1 4 3"/>'],
+  ['results','成績','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+  ['ranking','年間','<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM5 5H3v2a3 3 0 0 0 4 3M19 5h2v2a3 3 0 0 1-4 3M12 13v4M8 21h8M9 17h6"/>'],
+  ['members','メンバー','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+  ['admin','設定','<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',true]];
+let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,showOld=false;
+
+function route(){
+  const h=location.hash.slice(1);
+  const m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
+  if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
+  if(view==='admin'&&!S.admin)view='schedule';
+  draft=null;pdraft=null;render();scrollTo(0,0);
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+function render(){
+  $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
+  const cur=view==='event'?'schedule':view==='member'?'members':view;
+  $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
+  $('#app').innerHTML=({schedule:vSchedule,event:vEvent,pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
+  save();
+  if(view==='member')drawChart();
+}
+
+const hasPin=m=>m?.hasPin??!!m?.mpin;
+const meOk=()=>!!(S.me&&S.mpin&&mem(S.me));
+function meSelect(){
+  return meOk()?`<div class="who">あなた：<b style="flex:1;font-size:16px">${esc(nm(S.me))}さん</b><button type="button" class="btn s o" data-act="who">切り替え</button></div>`
+  :`<div class="who"><button type="button" class="btn s" data-act="who" style="flex:1">自分の名前を選ぶ</button></div>`;
+}
+function rsvpBtns(e){
+  const v=e.rsvp[S.me];
+  if(v&&rsvpEdit!==e.no)return`<div class="ans"><span>あなたの回答</span><b class="a-${v}">${RL[v]}</b><button class="btn s o" data-act="rsvpedit" data-no="${e.no}">修正する</button></div>`;
+  return`<div class="rsvp">${[['y','参加'],['n','不参加'],['m','未定']].map(([k,l])=>`<button data-act="rsvp" data-no="${e.no}" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>${v?`<div class="row" style="justify-content:space-between;margin-top:8px;font-size:14px"><span>変更すると幹事にお知らせが届きます</span><button class="btn s o" data-act="rsvpcancel">やめる</button></div>`:''}`;
+}
+function counts(e){const c={y:0,n:0,m:0};Object.values(e.rsvp).forEach(v=>c[v]++);c.u=S.members.length-c.y-c.n-c.m;return c}
+
+function vSchedule(){
+  if(!nextEv())return`<h2>予定</h2><p class="note">予定がまだ登録されていません。</p>${S.admin?addEvCard():''}`;
+  const n=nextEv(),c=counts(n),days=Math.round((parse(n.date)-today())/864e5);
+  const y=selYear??S.season;
+  const deadline=new Date(parse(n.date));deadline.setDate(deadline.getDate()-14);
+  return`<section class="card hero">
+    <div class="no">次回 ・ 第${n.no}回</div>
+    <div class="dt">${parse(n.date).getMonth()+1}月${parse(n.date).getDate()}日<span>${WD[parse(n.date).getDay()]}曜日</span></div>
+    <div class="co">${esc(n.course)}</div>
+    <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ 出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}</span>
+    ${meSelect()}
+    ${rsvpBtns(n)}
+    <div class="row" style="margin-top:12px;font-size:14px;justify-content:space-between"><span>参加 <b>${c.y}</b>名 ・ 不参加 ${c.n} ・ 未定 ${c.m}</span><button class="btn s o" style="background:#fff;border-color:#fff" data-go="event-${n.no}">詳細</button></div>
+  </section>
+  ${S.admin?vLog():''}
+  ${homePair(n)}
+  <h2>${y}年 年間予定</h2>
+  <div class="seg">${years().map(s=>`<button data-act="year" data-y="${s}" aria-pressed="${s===y}">${s}年（${range(s)}）</button>`).join('')}</div>
+  <div class="card" style="padding:4px 12px"><ul class="list">${season(y).map(e=>{
+    const d=parse(e.date),mine=e.rsvp[S.me];
+    const st=e.cancel?'<span class="tag t-no">中止</span>':e.results?'<span class="tag t-done">結果あり</span>':e.pairing?'<span class="tag t-open">組合せ発表</span>':parse(e.date)>=today()?(mine==='y'?'<span class="tag t-me">参加</span>':mine==='n'?'<span class="tag t-no">不参加</span>':'<span class="tag t-open">出欠受付</span>'):'';
+    return`<li class="ev" data-go="event-${e.no}"><div class="m">${d.getMonth()+1}<small>月</small></div><div><b>第${e.no}回 ${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})</b><span>${esc(e.course)}</span></div>${st}</li>`}).join('')}</ul></div>
+  ${S.admin?addEvCard()+`<p class="note">各回を開くと、日付・コースの変更や削除、出欠一覧、組み合わせ作成、結果入力ができます。</p>`:''}`;
+}
+function addEvCard(){return`<div class="card"><h3>予定を追加</h3><div class="row"><input type="date" id="new-date" aria-label="開催日" style="flex:1 1 140px"><input type="text" id="new-course" placeholder="コース名（空欄＝未定）" aria-label="コース" style="flex:2 1 200px"></div><div class="row" style="margin-top:8px"><button class="btn s" data-act="addev" style="flex:1">追加する</button></div><p class="note" style="margin:6px 0 0">回の番号は日付の順に自動で振り直します。翌年の日付を入れると、その年の予定表ができます。</p></div>`}
+
+const RL={y:'参加',n:'不参加',m:'未定'};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':new Date(t).getMonth()+1+'/'+new Date(t).getDate()};
+function vLog(){
+  const g={};
+  [...(S.log||[])].reverse().forEach(x=>{if(x.seen)return;const k=x.id+'|'+x.no;const o=g[k]??={id:x.id,no:x.no,from:x.from,n:0};o.to=x.to;o.t=x.t;o.n++});
+  const L=Object.values(g).filter(o=>o.from!==o.to).sort((a,b)=>b.t-a.t);
+  const old=(S.log||[]).filter(x=>x.seen).slice(0,20);
+  const via=[S.notify?.line?'LINE':'',S.notify?.mail?'メール':''].filter(Boolean).join('・')||'通知先未設定';
+  const chg=(f,t)=>`<span class="tag ${f==='y'?'t-me':'t-no'}">${RL[f]}</span> → <span class="tag ${t==='y'?'t-me':'t-no'}">${RL[t]}</span>`;
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">出欠の変更${L.length?` <span class="tag t-no">未確認 ${L.length}件</span>`:''}</h3>${L.length>1?'<button class="btn s o" data-act="logseen">すべて確認済み</button>':''}</div>
+  ${L.length?`<ul class="list" style="margin-top:6px">${L.map(x=>{const e=ev(x.no);return`<li class="lg"><div>${nl(x.id,1)}さん　${e?`第${e.no}回 ${sd(e.date)}`:''}<br>${chg(x.from,x.to)}　<span class="note">${ago(x.t)}${x.n>1?`・${x.n}回変更`:''}</span></div><button class="btn s o" data-act="logone" data-id="${x.id}" data-no="${x.no}" aria-label="確認済みにする">確認</button></li>`}).join('')}</ul>`:'<p class="note" style="margin:6px 0 0">未確認の変更はありません。</p>'}
+  <div class="row" style="justify-content:space-between;margin-top:6px"><span class="note">通知先：${via}</span>${old.length?`<button class="back" data-act="logold">${showOld?'閉じる':'確認済みの履歴'}</button>`:''}</div>
+  ${showOld?`<ul class="list note">${old.map(x=>`<li style="padding:4px 0">${esc(nm(x.id))} 第${x.no}回 ${RL[x.from]}→${RL[x.to]}（${ago(x.t)}）</li>`).join('')}</ul>`:''}</div>`;
+}
+const sd=s=>{const d=parse(s);return`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+function vEvent(){
+  const e=ev(arg);if(!e)return'<p>見つかりません</p>';
+  const c=counts(e),open=!e.results&&!e.cancel;
+  const by=k=>S.members.filter(m=>(e.rsvp[m.id]??'u')===k);
+  const names=(k,cls)=>`<div class="names ${cls}">${by(k).map(m=>`<a class="chip" href="#member-${m.id}">${esc(m.name)}</a>`).join('')||'<span>なし</span>'}</div>`;
+  return`<button class="back" data-go="schedule">‹ 予定に戻る</button>
+  <div class="card">
+    <div class="note">第${e.no}回</div>
+    <h2 style="margin:2px 0 4px;font-size:28px">${fmt(e.date)}${e.dateTbd?'<small class="note">（日付未確認）</small>':''}</h2>${e.cancel?`<div class="warn" style="margin:6px 0">この回は中止になりました${e.results?'（来場した人は出場回数に数えます）':''}</div>`:''}${e.mult>1?`<div class="note">この回はポイント${e.mult}倍です</div>`:''}
+    <div style="font-weight:700">${esc(e.course)}</div>
+    ${S.admin?`<div class="row" style="margin-top:12px"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
+  </div>
+  ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}</div>`:''}
+  <div class="card"><h3>出欠状況</h3>
+    <div class="stat"><div><b>${c.y}</b><span>参加</span></div><div><b>${c.n+c.m}</b><span>不参加・未定</span></div><div><b>${c.u}</b><span>未回答</span></div></div>
+    <p style="margin:12px 0 0;font-weight:700">参加（${c.y}名）</p>${names('y','')}
+    ${S.admin?`<p style="margin:12px 0 0;font-weight:700">不参加・未定</p>${names('n','n')}${by('m').length?names('m','n'):''}
+    <p style="margin:12px 0 0;font-weight:700">未回答（${c.u}名）</p>${names('u','u')}
+    <div class="row" style="margin-top:12px"><button class="btn s o" data-act="copyremind" data-no="${e.no}">未回答者へのLINE催促文をコピー</button></div>`:''}
+  </div>
+  <div class="row">
+    ${e.pairing||S.admin?`<button class="btn" data-act="openpair" data-no="${e.no}">組み合わせ${e.pairing?'を見る':'を作成'}</button>`:''}
+    ${e.results||S.admin&&e.pairing?`<button class="btn o" data-act="openres" data-no="${e.no}">成績${e.results?'を見る':'を入力'}</button>`:''}
+  </div>`;
+}
+
+function evPicker(list,cur,act){
+  const i=list.findIndex(e=>e.no===cur),pv=list[i-1],nx=list[i+1];
+  const ys=[...new Set(list.map(e=>e.season))];
+  const lb=e=>`第${e.no}回 ${parse(e.date).getMonth()+1}月${parse(e.date).getDate()}日(${WD[parse(e.date).getDay()]})${e.results?'':'・結果なし'}`;
+  return`<div class="pick"><button class="btn o" data-act="${act}" data-no="${pv?.no??''}" ${pv?'':'disabled'} aria-label="前の回">‹</button>
+  <select id="evsel" data-pick="${act}" aria-label="回を選ぶ">${ys.map(y=>`<optgroup label="${y}年">${list.filter(e=>e.season===y).map(e=>`<option value="${e.no}" ${e.no===cur?'selected':''}>${lb(e)}</option>`).join('')}</optgroup>`).join('')}</select>
+  <button class="btn o" data-act="${act}" data-no="${nx?.no??''}" ${nx?'':'disabled'} aria-label="次の回">›</button></div>`;
+}
+
+function vPairing(){
+  const list=S.events.filter(e=>e.pairing||(S.admin&&!e.results&&Object.values(e.rsvp).includes('y')));
+  let e=ev(selEv);if(!e||!list.includes(e))e=list.find(x=>x.pairing&&!x.results)||list.find(x=>!x.results)||list.at(-1);
+  if(!e)return'<h2>組み合わせ</h2><p>まだありません</p>';
+  selEv=e.no;
+  if(pdraft&&pdraft.no===e.no&&S.admin)return pairEditor(e);
+  const yes=Object.keys(e.rsvp).filter(k=>e.rsvp[k]==='y').length;
+  return`<h2>組み合わせ表</h2>${evPicker(list,e.no,'pickpair')}
+  <div class="card"><div class="note">第${e.no}回</div><h3 style="font-size:20px;margin:0">${fmt(e.date)}　${esc(e.course)}</h3>
+  <div class="note" style="margin-top:6px"><span class="tee b"></span>ブルーティー　<span class="tee w"></span>ホワイトティー（HC15以上・60歳以上）　受付 8:10まで</div>
+  ${S.admin?`<div class="row" style="margin-top:12px"><button class="btn s" data-act="autopair" data-no="${e.no}">参加者${yes}名から自動作成</button>${e.pairing?`<button class="btn s" data-act="pedit" data-no="${e.no}">手で変更</button>`:`<button class="btn s o" data-act="pedit" data-no="${e.no}">手で作る</button>`}${e.pairing?`<button class="btn s o" data-act="copypair" data-no="${e.no}">LINE用にコピー</button>`:''}</div><p class="note" style="margin:6px 0 0">自動作成はHC順に4人ずつ分け、OUT/INと 9:10・9:18・9:25 を割り当てます（試作のため並べ方は仮）。</p>`:''}
+  </div>
+  ${e.pairing?pairGrid(e):'<p class="note">組み合わせはまだ作成されていません。</p>'}`;
+}
+
+let pdraft=null;
+function pairEditor(e){
+  const G=pdraft.groups,used=new Set(G.flatMap(g=>g.ids));
+  const yesIds=S.members.filter(m=>e.rsvp[m.id]==='y'&&!used.has(m.id)),others=S.members.filter(m=>e.rsvp[m.id]!=='y'&&!used.has(m.id));
+  const opt=l=>l.map(m=>`<option value="${m.id}">${esc(m.name)}（${esc(hcLabel(m))}）</option>`).join('');
+  return`<h2>組み合わせを変更 ・ 第${e.no}回</h2>
+  <p class="note" style="margin:0 2px 10px">名前の横のメニューで別の組へ移したり外したりできます。参加と答えてまだ入っていない人：${yesIds.length?yesIds.map(m=>esc(m.name)).join('、'):'なし'}</p>
+  <div class="grp">${G.map((g,i)=>`<div class="gc"><div class="gh pe">${i+1}組目
+    <span><select data-pg="${i}" data-k="side" aria-label="${i+1}組目 OUT/IN"><option ${g.side==='OUT'?'selected':''}>OUT</option><option ${g.side==='IN'?'selected':''}>IN</option></select>
+    <input type="text" inputmode="numeric" data-pg="${i}" data-k="time" value="${esc(g.time)}" aria-label="${i+1}組目 スタート時間" style="width:68px"></span></div>
+    <ol>${g.ids.map((id,j)=>{const m=mem(id);return`<li><span><span class="tee ${white(m)?'w':'b'}"></span>${esc(m.name)}<span class="hc" style="margin-left:6px">${esc(hcLabel(m))}</span></span>
+      <select data-mv="${i}:${j}" aria-label="${esc(m.name)}を移動"><option value="">移動…</option>${G.map((_,k)=>k===i?'':`<option value="${k}">${k+1}組目へ</option>`).join('')}<option value="x">組から外す</option></select></li>`}).join('')}
+    ${g.ids.length<4?`<li><select data-add="${i}" style="width:100%"><option value="">＋ 追加する人を選ぶ</option>${yesIds.length?`<optgroup label="参加と回答">${opt(yesIds)}</optgroup>`:''}<optgroup label="そのほか">${opt(others)}</optgroup></select></li>`:''}
+    </ol>${!g.ids.length?`<button class="back" style="margin:0 12px" data-act="pgdel" data-i="${i}">この組を消す</button>`:''}</div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn s o" data-act="pgadd">＋ 組を追加</button></div>
+  <div class="row" style="position:sticky;bottom:72px;background:var(--bg);padding:8px 0;margin-top:8px"><button class="btn" style="flex:1" data-act="psave" data-no="${e.no}">保存する</button><button class="btn o" data-act="pcancel">やめる</button></div>`;
+}
+function savePairing(e){const pg=pdraft.groups.filter(g=>g.ids.length).map(g=>({side:g.side,time:g.time.trim(),ids:[...g.ids]}));return api('savePairing',{eid:e.id,pairing:pg}).then(j=>{if(!j)return false;e.pairing=pg;pdraft=null;render();toast('組み合わせを保存しました');return true})}
+function pairGrid(e){return `<div class="grp">${e.pairing.map((g,i)=>`<div class="gc"><div class="gh">${i+1}組目<span><span class="side ${g.side==='IN'?'in':''}">${g.side}</span>${g.time}</span></div><ol>${g.ids.map(id=>{const m=mem(id);return`<li class="${id===S.me?'me':''}"><span><span class="tee ${white(m)?'w':'b'}"></span>${nl(id)}</span><span class="hc">${esc(hcLabel(m))}</span></li>`}).join('')}</ol></div>`).join('')}</div>`;}
+function homePair(n){
+  if(!n.pairing)return`<h2>組み合わせ表</h2><div class="card note">第${n.no}回の組み合わせはまだ発表されていません。決まるとここに表示されます。</div>`;
+  const gi=n.pairing.findIndex(g=>g.ids.includes(S.me)),g=n.pairing[gi],m=mem(S.me);
+  return`<h2>組み合わせ表 ・ 第${n.no}回</h2>
+  ${!m?'':g?`<div class="card my"><div class="note">${esc(m.name)}さんの組</div><div class="my-t">${gi+1}組目　<span class="side ${g.side==='IN'?'in':''}">${g.side}</span>${g.time}スタート</div>
+  <div class="note" style="margin-top:4px"><span class="tee ${white(m)?'w':'b'}"></span>${white(m)?'ホワイトティー':'ブルーティー'}　受付 8:10まで</div>
+  <div class="names" style="margin-top:8px">${g.ids.filter(x=>x!==S.me).map(x=>`<a class="chip" href="#member-${x}">${esc(nm(x))}（${esc(hcLabel(mem(x)))}）</a>`).join('')}</div></div>`
+  :`<div class="card note">${esc(m.name)}さんは今回の組み合わせに入っていません。</div>`}
+  ${pairGrid(n)}
+  <p class="note"><span class="tee b"></span>ブルーティー　<span class="tee w"></span>ホワイトティー（HC15以上・60歳以上）</p>`;
+}
+function autoPair(e){
+  const ids=S.members.filter(m=>e.rsvp[m.id]==='y').sort((a,b)=>(a.hc??40)-(b.hc??40)).map(m=>m.id);
+  const n=Math.ceil(ids.length/4),groups=Array.from({length:n},()=>[]);
+  const base=Math.floor(ids.length/n),extra=ids.length%n;let k=0;
+  groups.forEach((g,i)=>{const sz=base+(i<extra?1:0);for(let j=0;j<sz;j++)g.push(ids[k++])});
+  const half=Math.ceil(n/2),times=['9:10','9:18','9:25','9:33','9:41','9:49'];
+  e.pairing=groups.map((g,i)=>({side:i<half?'OUT':'IN',time:times[i<half?i:i-half],ids:g}));
+}
+
+function vResults(){
+  const list=S.events.filter(e=>!e.cancel&&(e.results||(S.admin&&e.pairing)));
+  let e=ev(selEv);if(!e||!list.includes(e))e=[...list].reverse().find(x=>x.results)||list.at(-1);
+  if(!e)return'<h2>成績</h2><p>まだありません</p>';
+  selEv=e.no;
+  if(draft&&draft.no===e.no)return vEntry(e);
+  const rows=rank(e);
+  return`<h2>月間成績</h2>${evPicker(list,e.no,'pickres')}
+  <div class="card"><div class="note">第${e.no}回 ・ ${esc(e.course)}</div><h3 style="font-size:20px;margin:0">${fmt(e.date)}　${rows.length}名参加</h3>
+  ${S.admin?`<div class="row" style="margin-top:10px"><button class="btn s" data-act="entry" data-no="${e.no}">${e.results?'結果を修正':'結果を入力'}</button>${e.results?`<button class="btn s o" data-act="copyres" data-no="${e.no}">LINE用にコピー</button>`:''}</div>`:''}
+  </div>
+  ${rows.length?`<div class="card" style="padding:6px 8px"><table><thead><tr><th>順位</th><th>氏名</th><th>グロス</th><th>HC</th><th>ネット</th><th>P</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.pos<=3?'top':''} ${r.id===S.me?'me':''}"><td><span class="rk ${r.pos<=3?'r'+r.pos:''}">${r.pos}</span></td><td>${nl(r.id)}${r.tie?' <span class="tag t-no">要確認</span>':''}${pz(e,r.pos)?`<small class="yen">${yen(pz(e,r.pos))}</small>`:''}</td><td>${r.gross??'—'}</td><td>${r.hc??'—'}</td><td><b>${r.net??'—'}</b></td><td class="pt">${r.p}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${prizeCard(e)}
+  ${rows.some(r=>r.tie)?'<div class="warn">ネット・HCとも同じで、カウントバックの材料（後半スコア）が無い人がいます。結果入力で後半スコアを入れてください。</div>':''}
+  ${rows.some(r=>r.pf!=null)?`<p class="note">この回のポイントは、以前の記録（年間ポイント表）の値です。${rows.some(r=>r.gross==null)?'スコアの記録がない人は「—」です。10位以下の並びは分かりません。':''}</p>`:''}
+  <p class="note">順位はネット順。同ネットはHCの少ない方、さらに同じなら後半9Hでカウントバック。1位15P・2位12P・3位9P・4位7P・5位6P・6位5P・7位4P・8位3P・9位2P・10位以下1P。</p>`:'<p class="note">まだ結果が入力されていません。</p>'}`;
+}
+
+function vEntry(e){
+  const ids=draft.rows.map(r=>r.id);
+  const others=S.members.filter(m=>!ids.includes(m.id));
+  return`<h2>結果入力 ・ 第${e.no}回</h2>
+  <div class="card">
+    <p style="margin:0 0 10px">ゴルフ場の紙の集計表を見ながらグロスを入力します。ネットと順位は自動で計算され、スプレッドシートの「成績」シートにも書き込まれます。</p>
+    ${draft.msg?`<div class="${draft.bad?'warn':'note'}" style="margin-top:8px">${esc(draft.msg)}</div>`:''}
+  </div>
+  <div class="card">
+    <div class="entry"><span class="h" style="text-align:left">氏名</span><span class="h">グロス</span><span class="h">HC</span><span class="h">後半</span><span class="h">ネット</span></div>
+    ${draft.rows.map((r,i)=>`<div class="entry"><span class="nm">${esc(nm(r.id))}</span>
+      <input type="number" inputmode="numeric" id="g-${r.id}" data-i="${i}" data-f="gross" value="${r.gross??''}" aria-label="${esc(nm(r.id))} グロス">
+      <input type="number" inputmode="decimal" id="h-${r.id}" data-i="${i}" data-f="hc" value="${r.hc??''}" aria-label="${esc(nm(r.id))} HC" placeholder="${esc(mem(r.id).note)}">
+      <input type="number" inputmode="numeric" id="b-${r.id}" data-i="${i}" data-f="back" value="${r.back??''}" aria-label="${esc(nm(r.id))} 後半スコア">
+      <span class="nt" id="n-${i}">${r.gross&&r.hc!=null?(r.gross-r.hc):'—'}</span></div>`).join('')}
+    <div class="row" style="margin-top:12px"><select id="addp" style="flex:1"><option value="">参加者を追加…</option>${others.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></div>
+    <p class="note">後半はカウントバック用（任意）。HCが「初」の人は申込時の平均スコアから決めたHCを入れてください。</p>
+  </div>
+  <div class="row" style="position:sticky;bottom:72px;background:var(--bg);padding:8px 0"><button class="btn" style="flex:1" data-act="saveres">保存して順位を計算</button><button class="btn o" data-act="cancel">やめる</button></div>`;
+}
+
+function vRanking(){
+  const y=selYear??(season(S.season).some(e=>e.results)?S.season:[...years()].reverse().find(v=>season(v).some(e=>e.results))??S.season);
+  const rows=annual(y),done=season(y).filter(e=>e.results).length;
+  const me=rows.findIndex(r=>r.id===S.me);
+  return`<h2>${y}年 年間ポイント</h2>
+  <div class="seg">${years().map(s=>`<button data-act="year" data-y="${s}" aria-pressed="${s===y}">${s}年</button>`).join('')}</div>
+  <div class="card"><div class="stat"><div><b>${done}<small style="font-size:14px">/12</small></b><span>終了した回</span></div><div><b>${rows.length}</b><span>ポイント獲得者</span></div><div><b>${me>=0?me+1+'位':'—'}</b><span>${S.me?esc(nm(S.me))+"さん":"あなた"}</span></div></div></div>
+  ${rows.length?`<div class="card" style="padding:6px 8px"><table><thead><tr><th>順位</th><th>氏名</th><th>出場</th><th>P</th><th>出場賞</th><th>合計</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr class="${i<5?'top':''} ${r.id===S.me?'me':''}"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${nl(r.id)}${apz(y,i+1)?`<small class="yen">${yen(apz(y,i+1))}</small>`:''}</td><td>${r.n}回</td><td>${r.p}</td><td>${r.b?'+'+r.b:''}</td><td class="pt">${r.tot}</td></tr>`).join('')}
+  </tbody></table></div>`:'<p class="note">まだ結果がありません。</p>'}
+  ${annualCard(y)}
+  <div class="card"><h3>年間ルール</h3><ul class="rules note" style="padding-left:18px;margin:0">
+  <li>各回のネット順位でポイント（1位15P〜10位以下1P）</li><li>出場賞：6回以上で+5P、10回以上で+10P（最終戦後に確定）</li><li>年間1〜5位を表彰（色付きの行）。同点は優勝回数→出場回数の順で仮に並べています</li></ul></div>`;
+}
+
+const pz=(e,pos)=>+(e.prizes||[])[pos-1]||0;
+const apz=(y,pos)=>+((S.annual??={})[y]||[])[pos-1]||0;
+const pool=y=>season(y).reduce((t,e)=>t+(+e.pool||0),0);
+function prizeCard(e){
+  const P=e.prizes||[],sum=P.reduce((t,v)=>t+(+v||0),0);
+  if(!S.admin)return P.length||e.pool?`<div class="card"><h3>賞金</h3><div class="names">${P.map((v,i)=>v?`<span>${i+1}位 ${yen(v)}</span>`:'').join('')}${e.pool?`<span>年間プール ${yen(e.pool)}</span>`:''}</div></div>`:'';
+  return`<div class="card"><h3>賞金とプール（幹事）</h3>
+  <div class="pzr">${P.map((v,i)=>`<label>${i+1}位<input type="number" inputmode="numeric" id="pz-${i}" data-no="${e.no}" value="${v||''}" placeholder="0"></label>`).join('')}
+  <label>年間プール<input type="number" inputmode="numeric" id="pool-in" data-no="${e.no}" value="${e.pool||''}" placeholder="0"></label></div>
+  <div class="row" style="margin-top:8px"><button class="btn s o" data-act="pzadd" data-no="${e.no}">＋入賞順位を増やす</button>${P.length?`<button class="btn s o" data-act="pzdel" data-no="${e.no}">− 減らす</button>`:''}</div>
+  <p class="note" style="margin:6px 0 0">集まった金額に合わせて、その回の賞金とプールする額を入れてください。賞金計 ${yen(sum)}${e.pool?`・プール ${yen(e.pool)}`:''}</p></div>`;
+}
+function annualCard(y){
+  const A=(S.annual??={})[y]||[],pl=pool(y);
+  if(!S.admin)return pl||A.length?`<div class="card"><h3>年間賞金</h3><div class="names"><span>プール累計 ${yen(pl)}</span>${A.map((v,i)=>v?`<span>${i+1}位 ${yen(v)}</span>`:'').join('')}</div></div>`:'';
+  return`<div class="card"><h3>年間賞金（幹事）</h3><p style="margin:0 0 8px">${y}年のプール累計 <b>${yen(pl)}</b></p>
+  <div class="pzr">${[0,1,2,3,4].map(i=>`<label>${i+1}位<input type="number" inputmode="numeric" id="apz-${i}" data-y="${y}" value="${A[i]||''}" placeholder="0"></label>`).join('')}</div>
+  <p class="note" style="margin:6px 0 0">最終戦のあとに、プールから配る額を入れてください。各メンバーの賞金額に足されます。</p></div>`;
+}
+const COL=['#0f5132','#1d4ed8','#b45309','#7c3aed','#be123c','#0e7490','#4d7c0f','#9a3412'];
+function av(m,sz){
+  const ph=m.photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.photo)?m.photo:null;
+  let h=0;for(const c of m.id)h=(h*31+c.charCodeAt(0))>>>0;
+  return ph?`<img class="av" src="${ph}" alt="" style="width:${sz}px;height:${sz}px">`:`<span class="av" style="width:${sz}px;height:${sz}px;background:${COL[h%COL.length]};font-size:${Math.round(sz*.42)}px">${esc(m.name.slice(0,1))}</span>`;
+}
+function stats(id,y){
+  const evs=S.events.filter(e=>e.results&&(!y||e.season===y));
+  const hist=[];evs.forEach(e=>{const r=rank(e).find(x=>x.id===id);if(r)hist.push({e,...r})});
+  const first=hist[0]?.e.date;
+  const held=first?evs.filter(e=>e.date>=first&&(!e.cancel||e.results)).length:0;
+  const g=hist.filter(h=>h.gross>0).map(h=>h.gross),n=hist.filter(h=>h.net!=null).map(h=>h.net);
+  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'—';
+  const gh=hist.filter(h=>h.gross>0),best=gh.reduce((b,h)=>!b||h.gross<b.gross?h:b,null),worst=gh.reduce((b,h)=>!b||h.gross>b.gross?h:b,null);
+  let money=hist.reduce((t,h)=>t+pz(h.e,h.pos),0);
+  (y?[y]:years()).forEach(yy=>{const i=annual(yy).findIndex(r=>r.id===id);if(i>=0)money+=apz(yy,i+1)});
+  return{hist,n:hist.length,held,rate:held?Math.round(hist.length/held*100):0,avg:avg(g),navg:avg(n),best,worst,wins:hist.filter(h=>h.pos===1).length,top3:hist.filter(h=>h.pos<=3).length,pts:hist.reduce((t,h)=>t+h.p,0),money};
+}
+const nl=(id,b)=>`<a class="nl" href="#member-${id}">${b?'<b>':''}${esc(nm(id))}${b?'</b>':''}</a>`;
+const yen=v=>'¥'+Number(v).toLocaleString('ja-JP');
+function vMembers(){
+  const list=S.members.map(m=>({m,n:stats(m.id).n})).sort((a,b)=>b.n-a.n||a.m.name.localeCompare(b.m.name,'ja'));
+  return`<h2>メンバー（${S.members.length}名）</h2>
+  <input type="search" id="mem-q" placeholder="名前でさがす" aria-label="名前でさがす" style="width:100%;margin-bottom:10px">
+  <div class="mlist">${list.map(({m,n})=>`<button class="mc" data-go="member-${m.id}" data-name="${esc(m.name)}">${av(m,48)}<span><b>${esc(m.name)}</b><small>HC ${esc(hcLabel(m))} ・ 出場${n}回</small></span></button>`).join('')}</div>`;
+}
+let statY=0;
+function vMember(){
+  const m=mem(arg);if(!m)return'<p>見つかりません</p>';
+  const st=stats(m.id,statY||null),me=m.id===S.me,canEdit=(me&&meOk())||S.admin;
+  const yr=statY?annual(statY).findIndex(r=>r.id===m.id):-1;
+  const cell=(v,l,sub)=>`<div><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  return`<button class="back" data-go="members">‹ メンバー一覧</button>
+  <div class="card prof">${av(m,96)}<div><h2 style="margin:0">${esc(m.name)}</h2>
+    <div>HC <b>${esc(hcLabel(m))}</b>　<span class="tee ${white(m)?'w':'b'}"></span>${white(m)?'ホワイト':'ブルー'}ティー</div>
+    ${canEdit?`<div class="row" style="margin-top:8px"><label class="btn s o" for="ph-in" style="display:inline-flex;align-items:center">${m.photo?'写真を変更':'顔写真を登録'}</label><input type="file" id="ph-in" accept="image/*" data-id="${m.id}" hidden>${m.photo?`<button class="back" data-act="delphoto" data-id="${m.id}">削除</button>`:''}</div>`:''}
+  </div></div>
+  <div class="seg">${[0,...years()].map(y=>`<button data-act="staty" data-y="${y}" aria-pressed="${y===statY}">${y?y+'年':'通算'}</button>`).join('')}</div>
+  ${st.n?`<div class="sg">
+    ${cell(st.n+'回','出場回数')}${cell(st.rate+'%','出席率',`${st.held}回中`)}${cell(st.pts+'P','獲得ポイント',yr>=0?`年間${yr+1}位`:'')}
+    ${cell(st.avg,'平均スコア',`ネット ${st.navg}`)}${st.best?cell(st.best.gross,'ベスト',`第${st.best.e.no}回`)+cell(st.worst.gross,'ワースト',`第${st.worst.e.no}回`):cell('—','ベスト')+cell('—','ワースト')}
+    ${cell(st.wins+'回','優勝')}${cell(st.top3+'回','3位以内')}${cell(yen(st.money),'賞金')}
+  </div>
+  ${st.hist.filter(h=>h.gross>0).length>=2?`<div class="card"><h3>スコアの推移</h3><div id="chart" data-id="${m.id}"></div><p class="note" style="margin:4px 0 0">実線が自分のグロス、点線がその日の参加者の平均グロスです。上にいくほど良いスコアで、下の数字はその日の順位（ネット順）です。</p></div>`:''}
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>回</th><th>日付</th><th>グロス</th><th>ネット</th><th>順位</th><th>P</th></tr></thead><tbody>
+  ${[...st.hist].reverse().map(h=>`<tr class="${h.pos<=3?'top':''}"><td>${h.e.no}</td><td>${sd(h.e.date)}</td><td>${h.gross??'—'}</td><td>${h.net??'—'}</td><td>${h.pos}位</td><td class="pt">${h.p}</td></tr>`).join('')}
+  </tbody></table></div>`:'<div class="card note">この期間の成績はまだありません。</div>'}
+  <p class="note">出席率は、初めて出場した回からあとに開催された回のうち、出場した割合です。賞金は各回の月間賞金と年間賞金の合計です。</p>`;
+}
+let chartRO=null;
+function drawChart(){
+  const box=document.getElementById('chart');if(!box)return;
+  const st=stats(box.dataset.id,statY||null),H=st.hist.filter(h=>h.gross>0);if(H.length<2)return;
+  const dark=getComputedStyle(document.documentElement).colorScheme.includes('dark')&&matchMedia('(prefers-color-scheme: dark)').matches||document.documentElement.dataset.theme==='dark';
+  const cG=dark?'#7fd3a3':'#0f5132',cN=dark?'#8c9a91':'#9aa59e';
+  const AV=H.map(h=>{const g=h.e.results.filter(r=>r.gross>0).map(r=>r.gross);return +(g.reduce((a,b)=>a+b,0)/g.length).toFixed(1)}),NN=H.map(h=>rank(h.e).length);
+  const draw=()=>{
+    const W=box.clientWidth,Ht=230,L=30,R=58,T=14,B=40;if(W<50)return;
+    const vals=H.flatMap((h,i)=>[h.gross,AV[i]]),lo=Math.floor(Math.min(...vals)-2),hi=Math.ceil(Math.max(...vals)+2);
+    const x=i=>L+(W-L-R)*(H.length===1?.5:i/(H.length-1)),y=v=>T+(Ht-T-B)*(v-lo)/(hi-lo);
+    const step=Math.max(1,Math.ceil((hi-lo)/4/5)*5),ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(v);
+    const every=Math.max(1,Math.ceil(H.length/Math.floor((W-L-R)/52)));
+    const path=k=>H.map((h,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(k==='avg'?AV[i]:h[k]).toFixed(1)).join('');
+    const gap=(W-L-R)/Math.max(1,H.length-1),allR=gap>=24;
+    const last=H.length-1;let ly1=y(H[last].gross),ly2=y(AV[last]);if(Math.abs(ly1-ly2)<14){const m=(ly1+ly2)/2;ly1=m+(ly1>=ly2?7:-7);ly2=m+(ly2>ly1?7:-7)}
+    box.innerHTML=`<svg width="${W}" height="${Ht}" role="img" aria-label="グロスとその日の平均スコアの推移">
+      ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`).join('')}
+      ${H.map((h,i)=>i%every===0||i===last?`<text x="${x(i)}" y="${Ht-24}" text-anchor="middle" font-size="11" fill="var(--mute)">${sd(h.e.date).replace(/\(.*/,'')}</text>`:'').join('')}
+      ${H.map((h,i)=>allR||h.pos<=3?`<text x="${x(i)}" y="${Ht-6}" text-anchor="middle" font-size="11" font-weight="${h.pos<=3?900:500}" fill="${h.pos<=3?(dark?'#f5cf4a':'#8a6500'):'var(--mute)'}">${h.pos}位</text>`:'').join('')}
+      <line id="ch-x" y1="${T}" y2="${Ht-B}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>
+      <path d="${path('avg')}" fill="none" stroke="${cN}" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+      <path d="${path('gross')}" fill="none" stroke="${cG}" stroke-width="2" stroke-linejoin="round"/>
+      ${H.map((h,i)=>`<circle cx="${x(i)}" cy="${y(h.gross)}" r="4" fill="${cG}" stroke="var(--card)" stroke-width="2"/>`).join('')}
+      <text x="${x(last)+8}" y="${ly1+4}" font-size="12" font-weight="700" fill="var(--ink)">自分</text>
+      <text x="${x(last)+8}" y="${ly2+4}" font-size="12" font-weight="700" fill="var(--mute)">平均</text>
+      <rect id="ch-hit" x="${L-10}" y="0" width="${W-L-R+20}" height="${Ht}" fill="transparent"/>
+    </svg><div id="ch-tip" class="ch-tip" hidden></div>`;
+    const svg=box.querySelector('svg'),tip=box.querySelector('#ch-tip'),cx=box.querySelector('#ch-x');
+    const show=ev=>{const r=svg.getBoundingClientRect(),px=ev.clientX-r.left;let i=Math.round((px-L)/((W-L-R)/Math.max(1,last)));i=Math.max(0,Math.min(last,i));const h=H[i];
+      cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
+      tip.hidden=false;const df=+(h.gross-AV[i]).toFixed(1);tip.innerHTML=`<b>第${h.e.no}回 ${sd(h.e.date)}</b><br>グロス ${h.gross}（平均 ${AV[i]}）<br>平均より${df<=0?`${-df}良い`:`${df}多い`}<br>${h.pos}位 / ${NN[i]}人・${h.p}P`;
+      tip.style.left=Math.min(Math.max(0,x(i)-70),W-150)+'px'};
+    svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);
+    svg.addEventListener('pointerleave',()=>{tip.hidden=true;cx.setAttribute('visibility','hidden')});
+  };
+  draw();chartRO?.disconnect();chartRO=new ResizeObserver(()=>{if(box.isConnected)draw()});chartRO.observe(box);
+}
+async function squarePhoto(f){
+  const bm=await createImageBitmap(f),s0=Math.min(bm.width,bm.height),c=document.createElement('canvas');c.width=c.height=200;
+  c.getContext('2d').drawImage(bm,(bm.width-s0)/2,(bm.height-s0)/2,s0,s0,0,0,200,200);return c.toDataURL('image/jpeg',.8);
+}
+async function verifyMember(id,pin){const j=await api('claim',{mid:id,mpin:pin});return j?j.result:'err'}
+async function resetMemberPin(m){const j=await api('resetMemberPin',{mid:m.id});return!!j}
+function whoMsg(){const m=mem($('#who-sel').value);$('#who-err').hidden=true;$('#who-msg').textContent=hasPin(m)?`${m.name}さんの暗証番号を入れてください。`:`${m.name}さんは初めてです。自分で決めた4桁の暗証番号を入れてください。次からほかの端末で使うときの本人確認になるので、忘れないでください。`}
+function openWho(){
+  $('#who-sel').innerHTML=S.members.map(m=>`<option value="${m.id}" ${m.id===S.me?'selected':''}>${esc(m.name)}</option>`).join('');
+  $('#who-pin').value='';whoMsg();$('#whod').hidden=false;$('#who-pin').focus();
+}
+let imp=null;
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id!=='imp-file'||!t.files[0])return;t.files[0].text().then(x=>{let d;try{d=JSON.parse(x)}catch(e){}
+  if(!d||d.format!=='tagc-history-v1'){toast('取り込み用のファイルではありません');return}
+  const y=d.events.map(e=>e.date).sort();imp={data:d,summary:`${y[0].slice(0,7).replace('-','年')}月〜${y.at(-1).slice(0,7).replace('-','年')}月の${d.events.length}回分・成績${d.events.reduce((n,e)=>n+e.results.length,0)}件・メンバー${d.members.length}人`};render()})});
+function vAdmin(){
+  const link=S.viewKey?location.origin+location.pathname+'?k='+encodeURIComponent(S.viewKey):'';
+  return`<h2>幹事の設定</h2>
+  ${S.pinDefault?'<div class="warn">幹事の合言葉が初期値の「1234」のままです。下の「幹事の合言葉」で、すぐに変えてください。</div>':''}
+  <div class="card"><h3>メンバーに送るリンク</h3>
+  ${link?`<p style="margin:0 0 8px;overflow-wrap:anywhere;font-size:14px">${esc(link)}</p><button class="btn s" data-act="copylink">リンクをコピー</button>
+  <p class="note" style="margin:8px 0 0">このリンクには会の合言葉（${esc(S.viewKey)}）が入っています。LINEグループにだけ貼ってください。合言葉を知らない人は、名簿や成績を見られません。</p>
+  <div class="row" style="margin-top:10px"><input type="text" id="vk-new" placeholder="新しい会の合言葉" style="flex:1"><button class="btn s o" data-act="setvk">変更</button></div>
+  <p class="note" style="margin:6px 0 0">変えると、メンバー全員に新しいリンクを送り直す必要があります。</p>`:'<p class="note">幹事に入り直すと表示されます。</p>'}</div>
+  <div class="card"><h3>過去の記録の取り込み</h3>
+  <p class="note" style="margin:0 0 8px">取り込み用のファイル（tagc-history.json）を選ぶと、名簿・予定・組み合わせ・成績がまとめて入ります。同じファイルを2回入れても重複しません。</p>
+  ${imp?`<p style="margin:0 0 8px">${esc(imp.summary)}</p><div class="row"><button class="btn s" data-act="impgo">取り込む</button><button class="btn s o" data-act="impno">やめる</button></div>`:`<label class="btn s o" for="imp-file" style="display:inline-flex;align-items:center">ファイルを選ぶ</label><input type="file" id="imp-file" accept=".json,application/json" hidden>`}</div>
+  <div class="card"><h3>新しいメンバーを追加</h3>
+  <div class="row"><input type="text" id="nm-new" placeholder="氏名" style="flex:2"><input type="number" id="avg-new" inputmode="numeric" placeholder="平均スコア" style="flex:1;width:110px"></div>
+  <div class="row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="sr-new">60歳以上</label><span class="note" id="hc-prev" style="flex:1"></span><button class="btn s" data-act="addmem">追加</button></div>
+  <p class="note" style="margin:6px 0 0">初回HCの目安＝平均スコア−72（仮の計算式。実際のルールに合わせて変更できます）</p></div>
+  <div class="card"><h3>出欠変更の通知先</h3>
+  <label class="chk" style="font-size:15px;padding:6px 0"><input type="checkbox" id="nt-line" ${S.notify?.line?'checked':''}>LINEで受け取る（幹事2人）</label>
+  <label class="chk" style="font-size:15px;padding:6px 0"><input type="checkbox" id="nt-mail" ${S.notify?.mail?'checked':''}>メールで受け取る</label>
+  <input type="text" id="nt-addr" inputmode="email" value="${esc(S.notify?.addr||'')}" placeholder="通知を受け取るメールアドレス" style="width:100%;margin-top:4px">
+  <p class="note" style="margin:6px 0 0">一度回答した人が出欠を変えたときに知らせます。メールは下のアドレスに届きます。LINEは、LINE公式アカウントの情報をスプレッドシートの「設定」シートに入れると届くようになります。</p></div>
+  <div class="card"><h3>幹事の合言葉</h3><div class="row"><input type="text" id="pin-new" inputmode="numeric" value="" placeholder="新しい合言葉（4文字以上）" aria-label="新しい合言葉" style="flex:1"><button class="btn s" data-act="setpin">変更</button><button class="btn s o" data-act="lock">この端末で幹事を終了</button></div><p class="note" style="margin:6px 0 0">一度入ると、この端末では次回から合言葉なしで幹事に切り替えられます。人に貸す端末では「終了」を押してください。</p></div>
+  <h3 style="margin:18px 2px 0">HC・60歳以上・暗証番号</h3><p class="note" style="margin:4px 2px 0">暗証番号を忘れた人はリセットすると、次に名前を選んだときに新しく決め直せます。</p><div class="card"><div class="mem note"><span>氏名</span><span style="text-align:center">HC</span><span>ティー</span></div>
+  ${S.members.map(m=>`<div class="mem"><span>${esc(m.name)}${m.note?` <span class="tag t-open">${esc(m.note)}</span>`:''}</span><input type="number" inputmode="decimal" id="hc-${m.id}" data-mid="${m.id}" value="${m.hc??''}" aria-label="${esc(m.name)} HC"><label class="chk"><input type="checkbox" data-sr="${m.id}" ${m.senior?'checked':''}>60歳+ <span class="tee ${white(m)?'w':'b'}"></span></label>${hasPin(m)?`<button class="back" style="grid-column:1/-1;justify-self:start;min-height:32px;padding:0;font-size:13px" data-act="resetmp" data-id="${m.id}">暗証番号をリセット</button>`:''}</div>`).join('')}
+  </div>`;
+}
+
+/* ---------- テキスト出力 ---------- */
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'コピーしました。LINEに貼り付けてください')}catch(e){toast('コピーできませんでした')}}
+const pairText=e=>`【TAGC会 第${e.no}回 組み合わせ】\n${fmt(e.date)} ${e.course}\n受付は8:10までにお願いします\n\n`+e.pairing.map((g,i)=>`${i+1}組 ${g.side} ${g.time}\n`+g.ids.map(id=>{const m=mem(id);return` ${m.name}(${hcLabel(m)})${white(m)?' 白':''}`}).join('\n')).join('\n\n');
+const resText=e=>`【TAGC会 第${e.no}回 結果】\n${fmt(e.date)} ${e.course}\n\n`+rank(e).slice(0,10).map(r=>`${r.pos}位 ${nm(r.id)} ${r.net!=null?`ネット${r.net}(${r.gross}-${r.hc}) `:''}${r.p}P`).join('\n')+'\n\n全成績・年間ランキングはアプリで確認できます';
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click',ev2=>{
+  const g=ev2.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const b=ev2.target.closest('[data-act]');if(!b)return;
+  const no=+b.dataset.no||(draft?.no??0),e=no?ev(no):null,a=b.dataset.act;
+  if(a==='who'){openWho()}
+  else if(a==='resetmp'){const m=mem(b.dataset.id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当にリセット';return}resetMemberPin(m).then(ok=>{if(ok){toast(`${m.name}さんの暗証番号をリセットしました`);render()}})}
+  else if(a==='rsvpedit'){rsvpEdit=no;render()}
+  else if(a==='rsvpcancel'){rsvpEdit=null;render()}
+  else if(a==='logone'){(S.log||[]).forEach(x=>{if(x.id===b.dataset.id&&x.no===no)x.seen=true});render();api('logSeen',{eid:e.id,mid:b.dataset.id})}
+  else if(a==='reload'){load()}
+  else if(a==='logold'){showOld=!showOld;render()}
+  else if(a==='rsvp'&&!meOk()){openWho()}
+  else if(a==='rsvp'){const pv=e.rsvp[S.me],v=b.dataset.v;rsvpEdit=null;if(pv===v){render();return}e.rsvp[S.me]=v;render();
+    api('rsvp',{eid:e.id,mid:S.me,mpin:S.mpin,v}).then(j=>{if(j)toast(pv?`${nm(S.me)}さん：${RL[v]}に変更しました。幹事に通知されます`:`${nm(S.me)}さん：${RL[v]}で回答しました`)})}
+  else if(a==='logseen'){(S.log||[]).forEach(x=>x.seen=true);render();api('logSeen',{})}
+  else if(a==='pzadd'){(e.prizes??=[]).push(0);render()}
+  else if(a==='pzdel'){e.prizes.pop();render();api('setPrizes',{eid:e.id,prizes:e.prizes,pool:e.pool})}
+  else if(a==='staty'){statY=+b.dataset.y;render()}
+  else if(a==='delphoto'){const m=mem(b.dataset.id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当に削除';return}m.photo='';render();api('setPhoto',{mid:m.id,mpin:S.mpin,photo:''}).then(j=>j&&toast('写真を削除しました'))}
+  else if(a==='year'){selYear=+b.dataset.y;render()}
+  else if(a==='openpair'){selEv=no;go('pairing')}
+  else if(a==='openres'){selEv=no;go('results')}
+  else if(a==='pickpair'||a==='pickres'){selEv=no;draft=null;render()}
+  else if(a==='pedit'){pdraft={no,groups:(e.pairing||[{side:'OUT',time:'9:10',ids:[]}]).map(g=>({side:g.side,time:g.time,ids:[...g.ids]}))};render();scrollTo(0,0)}
+  else if(a==='pcancel'){pdraft=null;render()}
+  else if(a==='pgadd'){const G=pdraft.groups,L=G.at(-1);G.push({side:L?.side||'OUT',time:'',ids:[]});render()}
+  else if(a==='pgdel'){pdraft.groups.splice(+b.dataset.i,1);render()}
+  else if(a==='psave'){const bad=pdraft.groups.find(g=>g.ids.length&&!/^\d{1,2}:\d{2}$/.test(g.time.trim()));if(bad){toast('スタート時間は「9:10」の形で入れてください');return}savePairing(e)}
+  else if(a==='autopair'){if(e.pairing&&!b.dataset.ok){b.dataset.ok=1;b.textContent='今の組み合わせを置き換えます。もう一度押す';return}autoPair(e);render();api('savePairing',{eid:e.id,pairing:e.pairing}).then(j=>j&&toast(`${ev(no)?.pairing?.length}組を作成して保存しました`))}
+  else if(a==='copypair')copy(pairText(e));
+  else if(a==='copyres')copy(resText(e));
+  else if(a==='copyremind'){const u=S.members.filter(m=>!e.rsvp[m.id]).map(m=>m.name);copy(`【TAGC会 第${e.no}回 ${fmt(e.date)}】\n出欠のご回答をお願いします🙏\n未回答：${u.join('、')}\n回答はこちらのアプリから`)}
+  else if(a==='cancelev'){const c=!e.cancel,id=e.id;api('saveEvent',{eid:id,date:e.date,course:e.course,cancel:c}).then(j=>j&&toast(c?'中止にしました':'中止を取り消しました'))}
+  else if(a==='saveev'){const d=$('#ed-date').value,c=$('#ed-course').value.trim(),mu=+$('#ed-mult').value;const id=e.id;api('saveEvent',{eid:id,date:d||e.date,course:c||e.course,mult:mu}).then(j=>{if(!j)return;const x=S.events.find(v=>v.id===id);toast(`保存しました（第${x.no}回）`);go('event-'+x.no)})}
+  else if(a==='addev'){const d=$('#new-date').value,c=$('#new-course').value.trim()||'コース未定';if(!d){toast('開催日を選んでください');return}if(S.events.some(x=>x.date===d)){toast('その日はもう登録されています');return}api('addEvent',{date:d,course:c}).then(j=>{if(!j)return;const x=S.events.find(v=>v.date===d);selYear=x?.season??null;render();toast(`第${x?.no}回 ${fmt(d)} を追加しました`)})}
+  else if(a==='delev'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当に削除する（もう一度押す）';return}const t=`第${e.no}回`;api('delEvent',{eid:e.id}).then(j=>{if(j){toast(`${t}を削除しました`);go('schedule')}})}
+  else if(a==='entry'){
+    const ids=e.results?e.results.map(r=>r.id):e.pairing?e.pairing.flatMap(x=>x.ids):Object.keys(e.rsvp).filter(k=>e.rsvp[k]==='y');
+    draft={no,rows:ids.map(id=>{const r=e.results?.find(x=>x.id===id);return r?{...r}:{id,gross:null,hc:mem(id).hc,back:null}})};render()}
+  else if(a==='cancel'){draft=null;render()}
+  else if(a==='saveres'){
+    const miss=draft.rows.filter(r=>r.gross>0&&r.hc==null);
+    if(miss.length){toast(`${nm(miss[0].id)}さんのHCを入れてください`);return}
+    e.results=draft.rows.filter(r=>r.gross>0);const rows=rank(e).map(r=>({id:r.id,gross:r.gross,hc:r.hc,back:r.back,net:r.net,pos:r.pos,p:r.p}));
+    draft=null;render();api('saveResults',{eid:e.id,rows}).then(j=>j&&toast('保存しました。順位とポイントを更新しました'))}
+  else if(a==='setpin'){const v=$('#pin-new').value.trim();if(v.length<4){toast('4文字以上にしてください');return}api('setPin',{newPin:v}).then(j=>{if(j){S.pin=v;save();render();toast('合言葉を変更しました。もう1人の幹事にも伝えてください')}})}
+  else if(a==='impno'){imp=null;render()}
+  else if(a==='impgo'){const d=imp.data;imp=null;api('importHistory',{data:d}).then(j=>{render();if(j)toast(`取り込みました（${j.result.events}回分・成績${j.result.results}件・新しいメンバー${j.result.members}人）`)})}
+  else if(a==='copylink')copy(location.origin+location.pathname+'?k='+encodeURIComponent(S.viewKey),'リンクをコピーしました。LINEグループに貼ってください');
+  else if(a==='setvk'){const v=$('#vk-new').value.trim();if(v.length<4){toast('4文字以上にしてください');return}api('setViewKey',{newKey:v}).then(j=>{if(j){K=v;try{localStorage.setItem('tagc-key',K)}catch(e){}render();toast('会の合言葉を変えました。新しいリンクをLINEで送ってください')}})}
+  else if(a==='lock'){S.unlocked=false;S.admin=false;S.pin='';save();toast('この端末の幹事モードを終了しました');go('schedule')}
+  else if(a==='addmem'){const n=$('#nm-new').value.trim(),av=+$('#avg-new').value;if(!n){toast('氏名を入れてください');return}
+    const m={id:'m'+Date.now(),name:n,hc:av?Math.max(0,av-72):null,note:'初',senior:$('#sr-new').checked};S.members.push(m);render();api('saveMember',{member:m}).then(j=>j&&toast(`${n}さんを追加しました`))}
+});
+async function shrink(f){
+  const bm=await createImageBitmap(f),k=Math.min(1,1800/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+  c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+const norm=x=>String(x||'').replace(/[\s　・.]/g,'');
+async function readSheet(f){
+  const d=draft;if(!d)return;
+  const msg=(m,bad)=>{d.msg=m;d.bad=bad;if(draft===d)render()};
+  msg('写真を読み取っています…（20〜40秒ほどかかります）');
+  let sample=null;
+  try{sample=await window.claude?.use?.('sample')}catch(e){}
+  try{if(sample&&!(await sample.limits()).images)sample=null}catch(e){sample=null}
+  if(!sample){msg('この画面では写真の読み取りが使えません。Claudeのアプリかブラウザで開き直してください。',true);return}
+  try{
+    const img=await shrink(f);
+    const e=ev(d.no);
+    const prompt=`これはゴルフ場が出したゴルフコンペの成績集計表の写真です。各プレーヤーについて、氏名、OUT(前半9H)とIN(後半9H)のスコア、グロス(合計)、ハンデキャップ(HC)を読み取ってください。
+氏名は次の名簿の表記に合わせてください。名簿に無い人は写真のとおりに書いてください。
+名簿: ${S.members.map(m=>m.name).join('、')}
+回答はJSON配列だけにしてください。形式: [{"name":"氏名","out":数値またはnull,"in":数値またはnull,"gross":数値またはnull,"hc":数値またはnull}]
+読めない数字や書かれていない項目はnullにしてください。推測で数字を作らないでください。`;
+    const arr=await sample.json(prompt,{images:[img],modelTier:'default'});
+    if(!Array.isArray(arr)||!arr.length){msg('表の中にスコアが見つかりませんでした。撮り直してみてください。',true);return}
+    const side={};(e?.pairing||[]).forEach(g=>g.ids.forEach(id=>side[id]=g.side));
+    const miss=[],noGross=[];let ok=0;
+    arr.forEach(it=>{
+      const m=S.members.find(x=>norm(x.name)===norm(it?.name));
+      if(!m){if(it?.name)miss.push(String(it.name));return}
+      let r=d.rows.find(x=>x.id===m.id);
+      if(!r){r={id:m.id,gross:null,hc:m.hc,back:null};d.rows.push(r)}
+      const num=v=>Number.isFinite(+v)&&v!==null&&v!==''?+v:null;
+      const o=num(it.out),i=num(it.in);let g=num(it.gross);
+      if(g==null&&o!=null&&i!=null)g=o+i;
+      if(g!=null){r.gross=g;ok++}else noGross.push(m.name);
+      const back=side[m.id]==='IN'?o:i;if(back!=null)r.back=back;
+      if(r.hc==null&&num(it.hc)!=null)r.hc=num(it.hc);
+    });
+    let t=`${ok}人分のスコアを読み取りました。紙と見比べて確認してください。`;
+    if(noGross.length)t+=` グロスが読めなかった人：${noGross.join('、')}。`;
+    if(miss.length)t+=` 名簿に無い名前：${miss.join('、')}（メンバー登録してから入力してください）。`;
+    msg(t,!!(noGross.length||miss.length));
+  }catch(err){
+    msg(err?.code==='not_granted'?'写真の読み取りが許可されませんでした。':err?.code==='rate_limited'?'混み合っています。少し時間をおいてもう一度お試しください。':'読み取りに失敗しました。もう一度お試しください。',true);
+  }
+}
+document.addEventListener('change',ev2=>{
+  const t=ev2.target;
+  if(t.id==='who-sel'){whoMsg()}
+  else if(/^nt-/.test(t.id)){S.notify={line:$('#nt-line').checked,mail:$('#nt-mail').checked,addr:$('#nt-addr').value.trim()};api('setNotify',S.notify).then(j=>j&&toast('通知先を保存しました'))}
+  else if(t.id==='ph-in'&&t.files.length){const m=mem(t.dataset.id);squarePhoto(t.files[0]).then(u=>{m.photo=u;render();return api('setPhoto',{mid:m.id,mpin:S.mpin,photo:u}).then(j=>j&&toast('写真を登録しました'))}).catch(()=>toast('この写真は読み込めませんでした'));t.value=''}
+  else if(/^pz-/.test(t.id)){const e=ev(+t.dataset.no);e.prizes[+t.id.slice(3)]=Math.max(0,+t.value||0);api('setPrizes',{eid:e.id,prizes:e.prizes,pool:e.pool}).then(j=>j&&toast('賞金を保存しました'))}
+  else if(t.id==='pool-in'){const e=ev(+t.dataset.no);e.pool=Math.max(0,+t.value||0);api('setPrizes',{eid:e.id,prizes:e.prizes||[],pool:e.pool}).then(j=>j&&toast('プール額を保存しました'))}
+  else if(/^apz-/.test(t.id)){const y=+t.dataset.y,A=(S.annual??={})[y]??=[];A[+t.id.slice(4)]=Math.max(0,+t.value||0);api('setAnnualPrize',{year:y,prizes:[...A].map(v=>v||0)}).then(j=>j&&toast('年間賞金を保存しました'))}
+  else if(t.dataset.pg!=null&&pdraft){const g=pdraft.groups[+t.dataset.pg];g[t.dataset.k]=t.value;if(t.dataset.k==='side')render()}
+  else if(t.dataset.mv&&pdraft&&t.value!==''){const[i,j]=t.dataset.mv.split(':').map(Number),G=pdraft.groups,id=G[i].ids.splice(j,1)[0];if(t.value!=='x'){const k=+t.value;if(G[k].ids.length>=4){G[i].ids.splice(j,0,id);toast(`${k+1}組目はもう4人います`)}else G[k].ids.push(id)}render()}
+  else if(t.dataset.add&&pdraft&&t.value){pdraft.groups[+t.dataset.add].ids.push(t.value);render()}
+  else if(t.id==='evsel'){selEv=+t.value;draft=null;render()}
+  else if(t.id==='ocr'&&t.files.length){readSheet(t.files[0]);t.value=''}
+  else if(t.id==='addp'&&t.value){draft.rows.push({id:t.value,gross:null,hc:mem(t.value).hc,back:null});render()}
+  else if(t.dataset.sr){const m=mem(t.dataset.sr);m.senior=t.checked;render();api('saveMember',{member:m})}
+  else if(t.dataset.mid){const m=mem(t.dataset.mid),v=t.value===''?null:+t.value;if(m.hc===v)return;m.hc=v;api('saveMember',{member:m}).then(j=>j&&toast(`${m.name}さんのHCを${v??'空欄'}にしました`))}
+});
+document.addEventListener('input',ev2=>{
+  const t=ev2.target;
+  if(t.dataset.f&&draft){const r=draft.rows[+t.dataset.i];r[t.dataset.f]=t.value===''?null:+t.value;$('#n-'+t.dataset.i).textContent=r.gross&&r.hc!=null?+(r.gross-r.hc).toFixed(1):'—';save()}
+  if(t.id==='mem-q'){const q=t.value.trim();document.querySelectorAll('.mc').forEach(c=>c.hidden=!!q&&!c.dataset.name.includes(q))}
+  if(t.id==='avg-new'){const v=+t.value;$('#hc-prev').textContent=v?`初回HC目安：${Math.max(0,v-72)}`:''}
+});
+$('#m-mem').onclick=()=>{S.admin=false;if(view==='admin')go('schedule');else render()};
+const enter=()=>{S.admin=true;render();toast(S.pinDefault?'幹事の合言葉が初期値（1234）のままです。設定タブで変えてください':'幹事モード：入力・編集ができます')};
+$('#m-adm').onclick=()=>{if(S.admin)return;if(S.unlocked)return enter();$('#pin-err').hidden=true;$('#pin-in').value='';$('#pin').hidden=false;$('#pin-in').focus()};
+$('#who-x').onclick=()=>{$('#whod').hidden=true};
+$('#whof').onsubmit=async ev4=>{ev4.preventDefault();const id=$('#who-sel').value,pin=$('#who-pin').value.trim();
+  if(!/^\d{4,8}$/.test(pin)){$('#who-err').textContent='4桁の数字を入れてください';$('#who-err').hidden=false;return}
+  const r=await verifyMember(id,pin);
+  if(r==='err')return;if(r==='ng'){$('#who-err').textContent='暗証番号が違います。忘れた場合は幹事に連絡してください。';$('#who-err').hidden=false;$('#who-pin').select();return}
+  S.me=id;S.mpin=pin;rsvpEdit=null;save();$('#whod').hidden=true;render();toast(r==='set'?`${nm(id)}さんの暗証番号を登録しました`:`${nm(id)}さんとして使います`)};
+$('#pin-x').onclick=()=>{$('#pin').hidden=true};
+$('#pinf').onsubmit=async ev3=>{ev3.preventDefault();const v=$('#pin-in').value;busy(true);
+  try{const j=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'checkPin',pin:v,k:K})})).json();
+    if(j.ok){S.pin=v;S.unlocked=true;$('#pin').hidden=true;apply(j.data);save();enter()}else{$('#pin-err').hidden=false;$('#pin-in').select()}}
+  catch(e){toast('通信できませんでした')}finally{busy(false)}};
+addEventListener('hashchange',()=>S&&route());
+load();
+}
+</script>
+</body>
