@@ -542,11 +542,11 @@ function vRanking(){
 }
 function vRankYear(){
   const y=selYear??(season(S.season).some(e=>e.results)?S.season:[...years()].reverse().find(v=>season(v).some(e=>e.results))??S.season);
-  const rows=annual(y),done=season(y).filter(e=>e.results).length;
+  const rows=annual(y),done=season(y).filter(e=>e.results||e.cancel).length;
   const me=rows.findIndex(r=>r.id===S.me);
   return`<h2>${y}年 年間ポイント</h2>
   <div class="seg">${years().map(s=>`<button data-act="year" data-y="${s}" aria-pressed="${s===y}">${s}年</button>`).join('')}</div>
-  <div class="card"><div class="stat"><div><b>${done}<small style="font-size:14px">/${season(y).filter(e=>!e.cancel).length}</small></b><span>終了した回</span></div><div><b>${rows.length}</b><span>ポイント獲得者</span></div><div><b>${me>=0?me+1+'位':'—'}</b><span>${S.me?esc(nm(S.me))+"さん":"あなた"}</span></div></div></div>
+  <div class="card"><div class="stat"><div><b>${done}<small style="font-size:14px">/${season(y).length}</small></b><span>終了した回${season(y).some(e=>e.cancel)?`<br><small>（うち中止${season(y).filter(e=>e.cancel).length}回）</small>`:''}</span></div><div><b>${rows.length}</b><span>ポイント獲得者</span></div><div><b>${me>=0?me+1+'位':'—'}</b><span>${S.me?esc(nm(S.me))+"さん":"あなた"}</span></div></div></div>
   ${rows.length?`<div class="card" style="padding:6px 8px"><table><thead><tr><th>順位</th><th>氏名</th><th>出場</th><th>P</th><th>出場賞</th><th>合計</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr class="${i<5?'top':''} ${r.id===S.me?'me':''}"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${nl(r.id)}${apz(y,i+1)?`<small class="yen">${yen(apz(y,i+1))}</small>`:''}</td><td>${r.n}回</td><td>${r.p}</td><td>${r.b?'+'+r.b:''}</td><td class="pt">${r.tot}</td></tr>`).join('')}
   </tbody></table></div>`:'<p class="note">まだ結果がありません。</p>'}
