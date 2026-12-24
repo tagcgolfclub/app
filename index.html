@@ -505,13 +505,13 @@ function boards(y){
   const L=Object.values(P),avg=a=>a.reduce((x,z)=>x+z,0)/a.length,f1=v=>v.toFixed(1),minN=y?3:5;
   const top=(arr,key,fmt,asc,unit)=>arr.filter(o=>key(o)!=null).sort((a,b)=>asc?key(a)-key(b):key(b)-key(a)).map(o=>({id:o.id,v:key(o),t:fmt(key(o))+(unit||''),sub:o.sub}));
   const B=[
-    {k:'n',h:'出場回数',l:top(L,o=>o.n,v=>v,0,'回')},
-    {k:'w',h:'優勝回数',l:top(L.filter(o=>o.w),o=>o.w,v=>v,0,'回')},
-    {k:'t3',h:'3位以内の回数',l:top(L.filter(o=>o.t3),o=>o.t3,v=>v,0,'回')},
-    {k:'bg',h:'ベスグロ回数',note:'その日いちばん少ないグロスだった回数',l:top(L.filter(o=>o.bg),o=>o.bg,v=>v,0,'回')},
     {k:'best',h:'ベストスコア（1ラウンド）',l:rounds.sort((a,b)=>a.v-b.v).map(r=>({id:r.id,v:r.v,t:r.v,sub:`第${r.e.no}回`}))},
     {k:'ag',h:`平均グロス（${minN}回以上）`,l:top(L.filter(o=>o.gs.length>=minN),o=>avg(o.gs),f1,1)},
     {k:'an',h:`平均ネット（${minN}回以上）`,l:top(L.filter(o=>o.ns.length>=minN),o=>avg(o.ns),f1,1)},
+    {k:'bg',h:'ベスグロ回数',note:'その日いちばん少ないグロスだった回数',l:top(L.filter(o=>o.bg),o=>o.bg,v=>v,0,'回')},
+    {k:'n',h:'出場回数',l:top(L,o=>o.n,v=>v,0,'回')},
+    {k:'w',h:'優勝回数',l:top(L.filter(o=>o.w),o=>o.w,v=>v,0,'回')},
+    {k:'t3',h:'3位以内の回数',l:top(L.filter(o=>o.t3),o=>o.t3,v=>v,0,'回')},
     {k:'p',h:'獲得ポイント（出場賞なし）',l:top(L,o=>o.p,v=>v,0,'P')},
     {k:'st',h:'連続出場（最長）',l:top(L.map(o=>({...o,st:streak[o.id]||0})).filter(o=>o.st>1),o=>o.st,v=>v,0,'回')},
   ];
