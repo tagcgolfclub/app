@@ -291,7 +291,7 @@ let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,sh
 function route(){
   const h=location.hash.slice(1);
   const ci=h.match(/^checkin-(\d+)$/),m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
-  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
+  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
   if(view==='admin'&&!S.admin)view='schedule';
   draft=null;pdraft=null;render();scrollTo(0,0);
 }
@@ -311,9 +311,9 @@ function render(){
   hdMe();
   if(!meOk()&&!S.unlocked){$('#nav').innerHTML='';$('#app').innerHTML=vLogin();return}
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
-  const cur=view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
+  const cur=view==='hcan'?'admin':view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
-  $('#app').innerHTML=({schedule:vSchedule,event:vEvent,checkin:vCheckin,pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
+  $('#app').innerHTML=({schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
   if(view==='member')drawChart();
   fillWx();
@@ -874,6 +874,39 @@ function openWho(){
   $('#who-msg').textContent='登録されているお名前を、フルネームで入れてください。';$('#whod').hidden=false;$('#who-name').focus();
 }
 async function whoFind(){const q=$('#who-name').value.trim();if(!q)return null;const j=await api('findName',{name:q});return j?j.result:null}
+let hcFrom=null;
+const hcBand=h=>h<=5?0:h<=10?1:h<=15?2:h<=20?3:4,HCB=['0〜5','6〜10','11〜15','16〜20','21以上'];
+function hcData(from){
+  const E=S.events.filter(e=>e.results&&!e.cancel&&e.date>=from).sort((a,b)=>a.date<b.date?-1:1),rounds=[];
+  E.forEach(e=>{const R=e.results.filter(r=>r.gross>0&&r.hc!=null&&!r.nq);if(R.length<6)return;const av=R.reduce((t,r)=>t+r.gross-r.hc,0)/R.length;
+    R.forEach(r=>rounds.push({e,R,id:r.id,hc:r.hc,g:r.gross,rel:r.gross-r.hc-av}))});
+  return{E,rounds};
+}
+function top3Rate(rounds,f){const T=[0,0,0,0,0],N=[0,0,0,0,0];const by=new Map();rounds.forEach(x=>{(by.get(x.e)||by.set(x.e,[]).get(x.e)).push(x)});
+  by.forEach(L=>{const s=[...L].sort((a,b)=>(a.g-f(a.hc))-(b.g-f(b.hc)));s.forEach((x,i)=>{const b=hcBand(x.hc);N[b]++;if(i<3)T[b]++})});return T.map((t,i)=>N[i]?Math.round(t/N[i]*100):null)}
+function vHcan(){
+  const yrs=years().filter(y=>season(y).some(e=>(e.results||[]).some(r=>r.gross>0)));const from=hcFrom??((yrs[0]||today().getFullYear())+'-01-01');
+  const {E,rounds}=hcData(from);
+  const avg=a=>a.length?a.reduce((t,v)=>t+v,0)/a.length:null,sd=a=>{const m=avg(a);return a.length?Math.sqrt(avg(a.map(v=>(v-m)**2))):null};
+  const band=[0,1,2,3,4].map(b=>{const L=rounds.filter(x=>hcBand(x.hc)===b);return{n:L.length,rel:avg(L.map(x=>x.rel)),sd:sd(L.map(x=>x.rel)),over:avg(L.map(x=>x.g-x.hc-72))}});
+  const M=[['今のまま',h=>h],['ハンデの95%',h=>h*.95],['ハンデの90%',h=>h*.9],['ハンデ上限20',h=>Math.min(h,20)]].map(([l,f])=>[l,top3Rate(rounds,f)]);
+  const pc=v=>v==null?'—':v+'%',s1=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1);
+  const P={};rounds.forEach(x=>(P[x.id]??=[]).push(x));
+  const mem6=Object.entries(P).filter(([id,L])=>L.length>=3).map(([id,L])=>{const last=L.slice(-6),ag=avg(last.map(x=>x.g)),cur=mem(id)?.hc;const sug=cur==null?null:Math.max(0,Math.round(cur+avg(last.map(x=>x.rel))));
+    return{id,n:L.length,cur,ag,sug,diff:cur==null?null:sug-cur,rel:avg(L.map(x=>x.rel)),t3:L.filter(x=>[...x.R].sort((a,b)=>(a.gross-a.hc)-(b.gross-b.hc)).slice(0,3).some(r=>r.id===x.id)).length}}).sort((a,b)=>(b.rel??0)-(a.rel??0));
+  return`<button class="back" data-go="admin">‹ 設定に戻る</button><h2>ハンデの分析（幹事だけ）</h2>
+  <div class="seg">${yrs.map(y=>`<button data-act="hcfrom" data-v="${y}-01-01" aria-pressed="${from===y+'-01-01'}">${y}年〜</button>`).join('')}</div>
+  <p class="note">グロスが入っている回（6人以上）だけで計算しています：${E.length}回・のべ${rounds.length}ラウンド。「その日の平均との差」は、その日の参加者の平均ネットと比べた自分のネットです（マイナスほど良い）。</p>
+  <div class="card"><h3>ハンデの層ごと</h3><table class="sumt"><thead><tr><th style="text-align:left">ハンデ</th><th>ラウンド</th><th>3位以内</th><th>平均との差</th><th>ぶれ</th><th>ハンデより</th></tr></thead><tbody>
+  ${band.map((b,i)=>`<tr><td>${HCB[i]}</td><td class="pt">${b.n}</td><td class="pt">${pc(M[0][1][i])}</td><td class="pt">${s1(b.rel)}</td><td class="pt">${b.sd==null?'—':'±'+b.sd.toFixed(1)}</td><td class="pt">${b.over==null?'—':'+'+b.over.toFixed(1)}</td></tr>`).join('')}</tbody></table>
+  <p class="note" style="margin:8px 0 0">ぶれ＝日によるスコアの上下の大きさ。ハンデより＝ふだんハンデ（パー72基準）より何打多いか。層によってここが違うと、ハンデがその層にきつい・甘いことになります。</p></div>
+  <div class="card"><h3>ハンデの使い方を変えたら（3位以内の率）</h3><p class="note" style="margin:-4px 0 8px">過去の成績を、ハンデの使い方だけ変えて順位を出し直したものです。どの層も同じくらいになるのが公平です。</p>
+  <table class="sumt"><thead><tr><th style="text-align:left">やり方</th>${HCB.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${M.map(([l,r])=>`<tr><td>${l}</td>${r.map(v=>`<td class="pt">${pc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>メンバーごと（3回以上）</h3><p class="note" style="margin:-4px 0 8px">目安HC＝今のHC＋直近6回の「平均との差」。その日の平均くらいで回れるハンデになります。今のHCと2以上違う人は色を付けています。回数が少ない人は目安がぶれやすいので参考程度に。</p>
+  <div style="overflow-x:auto"><table class="sumt"><thead><tr><th style="text-align:left">氏名</th><th>回</th><th>今HC</th><th>直近平均</th><th>目安HC</th><th>平均との差</th><th>3位内</th></tr></thead><tbody>
+  ${mem6.map(r=>`<tr style="${r.diff!=null&&Math.abs(r.diff)>=2?'background:#fff6e0':''}"><td>${nl(r.id)}</td><td class="pt">${r.n}</td><td class="pt">${r.cur??'—'}</td><td class="pt">${r.ag.toFixed(1)}</td><td class="pt"><b>${r.sug??'—'}</b>${r.diff?`<small>（${r.diff>0?'+':''}${r.diff}）</small>`:''}</td><td class="pt">${s1(r.rel)}</td><td class="pt">${r.t3}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note" style="margin:8px 0 0">ここではハンデは変わりません。変えるときはメンバー画面で入れてください。</p></div>`;
+}
 let imp=null;
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id!=='imp-file'||!t.files[0])return;t.files[0].text().then(x=>{let d;try{d=JSON.parse(x)}catch(e){}
   if(!d||d.format!=='tagc-history-v1'){toast('取り込み用のファイルではありません');return}
@@ -892,6 +925,7 @@ function vAdmin(){
   <div class="card"><h3>過去の記録の取り込み</h3>
   <p class="note" style="margin:0 0 8px">取り込み用のファイル（tagc-history.json）を選ぶと、名簿・予定・組み合わせ・成績がまとめて入ります。同じファイルを2回入れても重複しません。</p>
   ${imp?`<p style="margin:0 0 8px">${esc(imp.summary)}</p><div class="row"><button class="btn s" data-act="impgo">取り込む</button><button class="btn s o" data-act="impno">やめる</button></div>`:`<label class="btn s o" for="imp-file" style="display:inline-flex;align-items:center">ファイルを選ぶ</label><input type="file" id="imp-file" accept=".json,application/json" hidden>`}</div>
+  <div class="card"><h3>ハンデの分析</h3><p class="note" style="margin:-4px 0 8px">ハンデの層ごとの入賞率や、メンバーごとのハンデの目安を過去の成績から出します。</p><button class="btn s" data-go="hcan">分析を開く</button></div>
   ${crsCard()}
   <div class="card"><h3>新しいメンバーを追加</h3>
   <div class="row"><input type="text" id="nm-new" placeholder="氏名" style="flex:2"><input type="number" id="avg-new" inputmode="numeric" placeholder="平均スコア" style="flex:1;width:110px"></div>
@@ -936,6 +970,7 @@ document.addEventListener('click',ev2=>{
   else if(a==='admrsvp'){const mid=$('#ar-mid').value;if(!mid){toast('名前を選んでください');return}const v=b.dataset.v;setRsvpAdm(e,mid,v).then(ok=>{if(ok){toast(`${nm(mid)}さんを「${RL[v]}」にしました`);render()}})}
   else if(a==='rsvp'){const pv=e.rsvp[S.me],v=b.dataset.v;rsvpEdit=null;if(pv===v){render();return}e.rsvp[S.me]=v;render();
     api('rsvp',{eid:e.id,mid:S.me,mpin:S.mpin,v}).then(j=>{if(j)toast(pv?`${nm(S.me)}さん：${RL[v]}に変更しました。幹事に通知されます`:`${nm(S.me)}さん：${RL[v]}で回答しました`)})}
+  else if(a==='hcfrom'){hcFrom=b.dataset.v;render()}
   else if(a==='logseen'){(S.log||[]).forEach(x=>x.seen=true);render();api('logSeen',{})}
   else if(a==='pzadd'){(e.prizes??=[]).push(0);render()}
   else if(a==='pzdel'){e.prizes.pop();render();api('setPrizes',{eid:e.id,prizes:e.prizes,pool:e.pool,fee:e.fee??null,other:e.other||0})}
