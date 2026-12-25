@@ -1,0 +1,29 @@
+name: Apps Scriptに反映
+on:
+  push:
+    branches: [main]
+    paths: ['gas/**']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Code.gsを貼り替えて新しいバージョンでデプロイ
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ vars.SCRIPT_ID }}
+          DEPLOY_ID: AKfycbyHuhqAdxZ8g6g2D254QeSVwqTViBOte0O8dTFD_6wPGhUGjK7_jDwu_SSjYMhXuZTxBQ
+        run: |
+          if [ -z "$CLASPRC" ] || [ -z "$SCRIPT_ID" ]; then echo "CLASPRC_JSON（Secrets）か SCRIPT_ID（Variables）が未設定なので何もしません"; exit 0; fi
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          npm i -g @google/clasp@2.4.2
+          mkdir work && cd work
+          clasp clone "$SCRIPT_ID"
+          main=$(ls *.js | head -1)
+          cp ../gas/Code.gs "$main"
+          clasp push -f
+          clasp deploy -i "$DEPLOY_ID" -d "github ${GITHUB_SHA::7}"
