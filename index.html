@@ -51,6 +51,10 @@ body.inchat{overflow:hidden}body.inchat #nav{display:none}
 .pastlink{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 14px;font-weight:700}.pastlink small{color:var(--mute);font-weight:600}
 .smap{margin:28px -14px 0;padding:22px 20px 18px;background:var(--g2);border-top:1px solid var(--line)}.smg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px 12px}
 .smc{display:flex;flex-direction:column;gap:2px}.smc b{font-size:13px;color:var(--mute);margin-bottom:2px}.smc button{all:unset;cursor:pointer;color:var(--ink);font-size:15px;padding:5px 0}.smc button:hover{text-decoration:underline}.smap>small{display:block;margin-top:16px;color:var(--mute);font-size:12px;text-align:center}
+.card.ntcard{border:2px solid var(--gold);background:var(--gold2)}.ntcard h3{display:flex;align-items:center;gap:8px}.ntcard .ntc.first>div{font-size:17px;font-weight:700;line-height:1.6}
+.newb{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px;letter-spacing:.5px}.newb.s{font-size:10px;padding:0 6px}
+.hrank h3 small{font-weight:600;margin-left:6px}.hrank .pt b{font-size:17px}.hrank .pt small{margin-left:2px;color:var(--mute)}.hrmore>summary{cursor:pointer;color:var(--g);font-weight:700;padding:10px 0 4px;list-style:none}.hrmore>summary::-webkit-details-marker{display:none}.hrmore>summary::before{content:'▸ '}.hrmore[open]>summary::before{content:'▾ '}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hrmore>summary{color:#7fd3a3}}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -459,9 +463,10 @@ function vSchedule(){
     ${myPaid(n)}
     <div class="row" style="margin-top:12px;font-size:14px;justify-content:space-between"><span>参加 <b>${c.y}</b>名 ・ 不参加 ${c.n} ・ 未定 ${c.m}</span><span class="row" style="gap:6px">${S.admin&&days<=1?`<button class="btn s o" style="background:var(--gold);border-color:var(--gold);color:#1b1500" data-go="checkin-${n.no}">受付</button>`:''}<button class="btn s o" style="background:#fff;border-color:#fff" data-go="event-${n.no}">詳細</button></span></div>
   </section>
-  ${S.admin?vLog():''}
   ${noticeCard()}
+  ${S.admin?vLog():''}
   ${homePair(n)}
+  ${homeRank()}
   ${vYear(y)}`;
 }
 function siteMap(){
@@ -672,10 +677,23 @@ function infoCard(e,edit){
     <p class="note" style="margin:6px 0 0">同じコース名の回すべてに使われます。住所を変えると、天気の場所も住所から探し直します。</p></details>`:''}
   </div>`;
 }
+// トップ：年間ポイントの上位5人（6位以下は開いて見る）
+function homeRank(){
+  const y=season(S.season).some(e=>e.results)?S.season:[...years()].reverse().find(v=>season(v).some(e=>e.results));
+  if(!y)return'';const R=annual(y);if(!R.length)return'';
+  const done=season(y).filter(e=>e.results||e.cancel).length,all=season(y).length,fin=done>=all;
+  const row=(r,i)=>`<tr class="${r.id===S.me?'me':''}"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${nl(r.id)}</td><td class="note">${r.n}回</td><td class="pt"><b>${r.tot}</b><small>P</small></td></tr>`;
+  const mi=R.findIndex(r=>r.id===S.me);
+  return`<div class="card hrank"><h3>🏆 ${y}年 年間ポイント${y!==S.season?'<small class="note">（確定）</small>':`<small class="note">（${done}/${all}回終了）</small>`}</h3>
+  ${y!==S.season?`<p class="note" style="margin:-4px 0 6px">${S.season}年のランキングは、第1戦の結果が入ると切り替わります。</p>`:''}
+  <table class="brd"><tbody>${R.slice(0,5).map(row).join('')}</tbody></table>
+  ${R.length>5?`<details class="hrmore"><summary>6位以下を見る（${R.length-5}人）${mi>=5?` ・ あなたは${mi+1}位`:''}</summary><table class="brd"><tbody>${R.slice(5).map((r,i)=>row(r,i+5)).join('')}</tbody></table></details>`:''}
+  <button type="button" class="back" data-act="smgo" data-h="results" data-k="year">成績で詳しく見る ›</button></div>`}
 function noticeCard(){
   const N=(S.notices||[]).slice().sort((a,b)=>b.date<a.date?-1:1);
   if(!N.length&&!S.admin)return'';
-  return`<div class="card"><h3>運営からのお知らせ</h3>${N.map(n=>`<div class="ntc"><small class="note">${sd(n.date.slice(0,10))}</small><div>${esc(n.text).replace(/\n/g,'<br>')}</div>${S.admin?`<button class="back" data-act="ntdel" data-id="${n.id}">削除</button>`:''}</div>`).join('')||'<p class="note">まだありません</p>'}
+  const isNew=n=>(Date.now()-new Date(n.date).getTime())<7*864e5;
+  return`<div class="card ntcard"><h3>📣 運営からのお知らせ${N.some(isNew)?'<span class="newb">NEW</span>':''}</h3>${N.map((n,i)=>`<div class="ntc${i===0?' first':''}"><small class="note">${sd(n.date.slice(0,10))}${isNew(n)?' <span class="newb s">NEW</span>':''}</small><div>${esc(n.text).replace(/\n/g,'<br>')}</div>${S.admin?`<button class="back" data-act="ntdel" data-id="${n.id}">削除</button>`:''}</div>`).join('')||'<p class="note">まだありません</p>'}
   ${S.admin?`<textarea id="nt-text" rows="3" placeholder="例：1月は集合時間が8:30です" style="width:100%;margin-top:8px"></textarea><button class="btn s" style="margin-top:6px" data-act="ntadd">お知らせを出す</button>`:''}</div>`;
 }
 const CRS={};let crsT;
