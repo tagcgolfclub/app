@@ -46,6 +46,7 @@ body.inchat{overflow:hidden}body.inchat #nav{display:none}
 .cmx{display:none;border:1px solid var(--line);background:var(--card);color:var(--red);cursor:pointer;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.lrow.sel .cmx{display:inline-block}.lb[data-act]{cursor:pointer}
 .lq{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--card);border-top:1px solid var(--line)}.lq button{flex:0 0 auto;border:1px solid var(--g);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .lin{display:flex;gap:8px;align-items:flex-end;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--card)}.lin textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:20px;padding:9px 14px;font-size:16px;max-height:120px;background:var(--bg);color:var(--ink)}.lin textarea::placeholder{color:var(--mute)}
+.lclr{text-align:center;padding:4px 10px;background:var(--card);border-top:1px solid var(--line)}.lclr button{all:unset;cursor:pointer;color:var(--red);font-size:13px;font-weight:700;padding:6px}
 .lsend{flex:0 0 42px;height:42px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:18px;cursor:pointer}.lsend:disabled{opacity:.5}
 .pastlink{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 14px;font-weight:700}.pastlink small{color:var(--mute);font-weight:600}
 .smap{margin:28px -14px 0;padding:22px 20px 18px;background:var(--g2);border-top:1px solid var(--line)}.smg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px 12px}
@@ -587,7 +588,7 @@ function vChat(){
   const n=S.members.filter(m=>e.rsvp[m.id]==='y').length;
   return`<div class="lchat"><div class="ltop"><div class="ltt"><b>第${e.no}回 参加者チャット</b><small>${parse(e.date).getMonth()+1}/${parse(e.date).getDate()} ${esc(e.course)}${n?` ・ 参加${n}人`:''}</small></div><button type="button" class="lbk" data-act="chatclose" data-no="${e.no}">閉じる</button></div>
   <div class="lbody" id="chat-list" data-eid="${esc(e.id)}" data-no="${e.no}"><span class="lsys">読み込み中…</span></div>
-  <div class="lq">${chq().map(q=>`<button data-act="chatq" data-eid="${esc(e.id)}" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  ${S.admin?`<div class="lclr"><button type="button" data-act="chatclr" data-eid="${esc(e.id)}">この回の書き込みを全部消す（幹事）</button></div>`:''}<div class="lq">${chq().map(q=>`<button data-act="chatq" data-eid="${esc(e.id)}" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="lin"><textarea id="chat-in" rows="1" maxlength="300" placeholder="メッセージを入力"></textarea><button class="lsend" data-act="chatsend" data-eid="${esc(e.id)}" aria-label="送る">➤</button></div></div>`}
 document.addEventListener('input',ev2=>{const t=ev2.target;if(t&&t.id==='chat-in'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}});
 function avatar(mid,name){const m=mem(mid),ph=m&&m.photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.photo)?m.photo:null;
@@ -1227,6 +1228,7 @@ document.addEventListener('click',ev2=>{
   else if(a==='hmem'){hdOpen=false;$('#m-mem').click()}
   else if(a==='chatsend'){chatSend(b.dataset.eid,($('#chat-in')?.value||'').trim(),b)}
   else if(a==='chatclose'){window.close();setTimeout(()=>{location.hash='event-'+b.dataset.no},250)}
+  else if(a==='chatclr'){const n=(CHAT[b.dataset.eid]||[]).length;if(!n){toast('書き込みはありません');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`${n}件を全部消します。元に戻せません。もう一度押す`;return}chatApi('chatclr',{eid:b.dataset.eid}).then(L=>{if(L){CHAT[b.dataset.eid]=L;chatDraw(b.dataset.eid);toast('書き込みを全部消しました')}})}
   else if(a==='chatsel'){b.closest('.lrow')?.classList.toggle('sel')}
   else if(a==='chatqsave'||a==='chatqreset'){const L=a==='chatqreset'?[]:($('#cq-text')?.value||'').split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,12);saveChatQ(L).then(ok=>{if(ok){S.chatQ=L;render();toast(a==='chatqreset'?'定型文を最初の文に戻しました':'定型文を保存しました')}})}
   else if(a==='chatq'){chatSend(b.dataset.eid,b.dataset.t,null)}

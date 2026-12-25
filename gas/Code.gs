@@ -551,3 +551,11 @@ ACTIONS.setPairPref = admin(function (q) {
     setSetting('同じ組の希望', JSON.stringify(all));
   }
 });
+
+// 幹事：この回のチャットの書き込みを全部消す
+ACTIONS.chatclr = admin(function (q) {
+  const sh = chatSh(), n = sh.getLastRow();
+  if (n >= 2) { const v = sh.getRange(2, 1, n - 1, 1).getValues(); for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === String(q.eid)) sh.deleteRow(i + 2); }
+  return chatList(q.eid);
+});
+ACTIONS.chatclr.light = true;
