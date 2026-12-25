@@ -31,9 +31,22 @@ header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
 .fold{padding:0}.fold>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:'＋';color:var(--g);font-weight:900}.fold[open]>summary::after{content:'－'}.fold .fb{padding:0 16px 14px}
 .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e5e9e6)}.hs:first-of-type{border-top:0}.hn{flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--g);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}.hs p{margin:2px 0 0;color:#445;font-size:15px;line-height:1.6}
-.chat{max-height:340px;overflow-y:auto;background:#f3f6f4;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.cm{max-width:85%;align-self:flex-start;background:#fff;border-radius:12px 12px 12px 4px;padding:6px 10px;box-shadow:0 1px 1px rgba(0,0,0,.05)}.cm.me{align-self:flex-end;background:#dff0e6;border-radius:12px 12px 4px 12px}
-.cmh{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#556}.cmh b{color:#223}.cmb{font-size:15px;line-height:1.5;word-break:break-word}.cmx{margin-left:auto;border:0;background:none;color:#889;cursor:pointer;font-size:13px;padding:0 2px}
+.chatlink{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}.chatgo{color:var(--g);font-weight:800;white-space:nowrap}
+body.inchat{overflow:hidden}body.inchat #nav{display:none}
+.lchat{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#8da7c8;height:100dvh}
+.ltop{display:flex;align-items:center;gap:8px;background:#26364a;color:#fff;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}.lbk{color:#fff;text-decoration:none;font-size:30px;line-height:1;padding:0 8px}
+.ltt{display:flex;flex-direction:column;min-width:0}.ltt b{font-size:16px}.ltt small{opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbody{flex:1;overflow-y:auto;padding:12px 10px 8px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.lsys{align-self:center;background:rgba(0,0,0,.18);color:#fff;font-size:12px;padding:3px 12px;border-radius:999px;margin:6px 0;text-align:center}
+.lrow{display:flex;gap:8px;align-items:flex-start;max-width:100%}.lrow.cont{margin-top:-2px}.lrow.me{justify-content:flex-end;align-items:flex-end}
+.lav{flex:0 0 36px;width:36px;height:36px;border-radius:50%;object-fit:cover;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}.lav.sp{visibility:hidden}
+.lcol{min-width:0;max-width:calc(100% - 52px)}.lnm{font-size:12px;color:#fff;margin:0 0 2px 4px;text-shadow:0 1px 1px rgba(0,0,0,.2)}.lnm i{font-style:normal;opacity:.8;margin-left:4px}
+.lbw{display:flex;align-items:flex-end;gap:4px}.lbw .lb{flex:0 1 auto;min-width:0;max-width:calc(100% - 38px)}.lb{background:#fff;color:#111;border-radius:18px;padding:8px 13px;font-size:15.5px;line-height:1.45;word-break:break-word;white-space:normal}
+.lrow.me .lb{background:#86de6a;max-width:78%}.lmeta{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.lmeta small{font-size:11px;color:#f2f5fa;white-space:nowrap}
+.cmx{display:none;border:0;background:#fff;color:#c33;cursor:pointer;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.lrow.sel .cmx{display:inline-block}.lb[data-act]{cursor:pointer}
+.lq{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#f4f6f8;border-top:1px solid #dde3ea}.lq button{flex:0 0 auto;border:1px solid #cfd8e2;background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.lin{display:flex;gap:8px;align-items:flex-end;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#fff}.lin textarea{flex:1;resize:none;border:1px solid #d5dbe2;border-radius:20px;padding:9px 14px;font-size:16px;max-height:120px;background:#f6f7f9}
+.lsend{flex:0 0 42px;height:42px;border-radius:50%;border:0;background:#06a050;color:#fff;font-size:18px;cursor:pointer}.lsend:disabled{opacity:.5}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink,#111);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -301,8 +314,8 @@ let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,sh
 
 function route(){
   const h=location.hash.slice(1);
-  const ci=h.match(/^checkin-(\d+)$/),m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
-  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(h==='help'){view='help';arg=null}else if(h==='money'&&S.admin){view='money';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
+  const ch=h.match(/^chat-(\d+)$/),ci=h.match(/^checkin-(\d+)$/),m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
+  if(ch){view='chat';arg=+ch[1]}else if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(h==='help'){view='help';arg=null}else if(h==='money'&&S.admin){view='money';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
   if(view==='admin'&&!S.admin)view='schedule';
   draft=null;pdraft=null;render();scrollTo(0,0);
 }
@@ -340,7 +353,7 @@ function vHelp(){
       st('🗺','トップの緑の部分','天気予報（約2週間前から）、ルート案内、ゴルフ場のホームページ、電話のボタンがあります。'),
       st('👥','「組合せ」タブ','自分の組・スタート時間・OUT/INが見られます。'),
       st('💴','出場費','受付で幹事に渡すと、アプリに「支払い済み」と出ます。'),
-      st('💬','参加者チャット','回の画面の下にあります。「参加」と答えた人と幹事だけが書き込めます。通知は出ないので、当日はときどき開いて見てください。')]),
+      st('💬','参加者チャット','トップの「💬 チャット」か回の画面から開けます。「参加」と答えた人と幹事だけのトークで、ラウンド中の連絡にも使えます。「了解です」などのボタンを押すとすぐ送れます。通知は出ないので、ときどき開いて見てください。')]),
     sec('成績とメンバー',[
       st('📊','「成績」タブ','月間・年間の順位と、いろいろランキングが見られます。'),
       st('👤','名前を押す','その人のページで、出場回数・平均・ベスト・グラフなどが見られます。'),
@@ -377,9 +390,9 @@ function render(){
   hdMe();
   if(!meOk()&&!S.unlocked){$('#nav').innerHTML='';$('#app').innerHTML=view==='help'?vHelp():vLogin();return}
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
-  const cur=view==='hcan'||view==='money'?'admin':view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
+  const cur=view==='hcan'||view==='money'?'admin':view==='event'||view==='checkin'||view==='chat'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
-  $('#app').innerHTML=({help:vHelp,schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
+  $('#app').innerHTML=({chat:vChat,help:vHelp,schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
   if(view==='member')drawChart();
   if(view==='admin')foldSettings();
@@ -425,7 +438,7 @@ function vSchedule(){
     <div class="no">次回のゴルフ会 ・ 第${n.no}回</div>
     <div class="dt">${parse(n.date).getMonth()+1}月${parse(n.date).getDate()}日<span>${WD[parse(n.date).getDay()]}曜日</span></div>
     <div class="co">${esc(n.course)}</div>
-    <div class="hx"><span data-wxs="${n.no}"></span><a class="hb" href="${routeOf(n)}" target="_blank" rel="noopener">🗺 ルート案内</a>${/^https:\/\//.test(crs(n).url||'')?`<a class="hb" href="${esc(crs(n).url)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${crs(n).phone?`<a class="hb" href="tel:${esc(crs(n).phone.replace(/[^0-9+]/g,''))}">📞 電話</a>`:''}${chatCan(n)?`<a class="hb" href="#event-${n.no}">💬 チャット</a>`:''}</div>
+    <div class="hx"><span data-wxs="${n.no}"></span><a class="hb" href="${routeOf(n)}" target="_blank" rel="noopener">🗺 ルート案内</a>${/^https:\/\//.test(crs(n).url||'')?`<a class="hb" href="${esc(crs(n).url)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${crs(n).phone?`<a class="hb" href="tel:${esc(crs(n).phone.replace(/[^0-9+]/g,''))}">📞 電話</a>`:''}${chatCan(n)?`<a class="hb" href="#chat-${n.no}">💬 チャット</a>`:''}</div>
     <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ 出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}</span>
     ${meSelect()}
     ${!meOk()?'<div class="ask">↑ ログインすると、出欠を回答できます</div>':(!n.rsvp[S.me]||rsvpEdit===n.no)&&!(closed(n)&&!S.admin)?'<div class="ask">この回に参加しますか？</div>':''}
@@ -527,19 +540,43 @@ async function chatApi(action,body){ // サーバーのチャット（画面は�
 function chatCard(e){
   if(!e||e.cancel)return'';
   if(!chatCan(e))return meOk()?`<div class="card"><h3>💬 参加者チャット</h3><p class="note" style="margin:0">この回に「参加」と答えた人だけが使えます。</p></div>`:'';
-  return`<div class="card"><h3>💬 参加者チャット</h3><p class="note" style="margin:-4px 0 8px">この回の参加者と幹事だけが見られます。「遅れます」などの連絡にどうぞ。通知は出ません。</p>
-  <div class="chat" id="chat-list" data-eid="${esc(e.id)}"><span class="note">読み込み中…</span></div>
-  <div class="row" style="margin-top:8px;align-items:flex-end"><textarea id="chat-in" rows="2" maxlength="300" placeholder="メッセージを入れる" style="flex:1"></textarea><button class="btn s" data-act="chatsend" data-eid="${esc(e.id)}">送る</button></div></div>`}
-function chatDraw(eid){const el=$('#chat-list');if(!el||el.dataset.eid!==eid)return;const L=CHAT[eid];if(!L)return;
-  const td=new Date().toDateString(),near=el.scrollHeight-el.scrollTop-el.clientHeight<40;
-  el.innerHTML=L.length?L.map(m=>{const d=new Date(m.t),mine=meOk()?m.mid===S.me:m.mid==='幹事',tm=(d.toDateString()===td?'':`${d.getMonth()+1}/${d.getDate()} `)+`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
-    return`<div class="cm${mine?' me':''}"><div class="cmh"><b>${esc(m.name)}</b><small>${tm}</small>${mine||S.admin?`<button class="cmx" data-act="chatdel" data-eid="${esc(eid)}" data-t="${esc(m.t)}" aria-label="消す">×</button>`:''}</div><div class="cmb">${esc(m.text).replace(/\n/g,'<br>')}</div></div>`}).join(''):'<span class="note">まだ書き込みはありません。</span>';
+  const C=CHAT[e.id]||[];
+  return`<a class="card chatlink" href="#chat-${e.no}"><div style="flex:1;min-width:0"><h3 style="margin:0 0 2px">💬 参加者チャット</h3><div class="note" id="chat-prev" data-eid="${esc(e.id)}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${C.length?esc(C.at(-1).name+'：'+C.at(-1).text):'参加者と幹事だけのトークです。ラウンド中の連絡にも。'}</div></div><span class="chatgo">開く ›</span></a>`}
+const CHQ=['了解です👍','少し遅れます🙏','今どこですか？','ナイスショット！⛳','先に行きます','お疲れさまでした🍺'];
+function grpOf(e,mid){const i=(e.pairing||[]).findIndex(g=>(g.ids||[]).includes(mid));return i<0?'':`${i+1}組`}
+function vChat(){
+  const e=ev(arg);if(!e)return'<p>見つかりません</p>';
+  if(!chatCan(e))return`<button class="back" data-go="event-${e.no}">‹ 戻る</button><div class="card"><p style="margin:0">この回に「参加」と答えた人だけが使えます。</p></div>`;
+  const n=S.members.filter(m=>e.rsvp[m.id]==='y').length;
+  return`<div class="lchat"><div class="ltop"><a href="#event-${e.no}" class="lbk" aria-label="戻る">‹</a><div class="ltt"><b>第${e.no}回 参加者チャット</b><small>${parse(e.date).getMonth()+1}/${parse(e.date).getDate()} ${esc(e.course)}${n?` ・ 参加${n}人`:''}</small></div></div>
+  <div class="lbody" id="chat-list" data-eid="${esc(e.id)}" data-no="${e.no}"><span class="lsys">読み込み中…</span></div>
+  <div class="lq">${CHQ.map(q=>`<button data-act="chatq" data-eid="${esc(e.id)}" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div class="lin"><textarea id="chat-in" rows="1" maxlength="300" placeholder="メッセージを入力"></textarea><button class="lsend" data-act="chatsend" data-eid="${esc(e.id)}" aria-label="送る">➤</button></div></div>`}
+document.addEventListener('input',ev2=>{const t=ev2.target;if(t&&t.id==='chat-in'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}});
+function avatar(mid,name){const m=mem(mid),ph=m&&m.photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.photo)?m.photo:null;
+  if(ph)return`<img class="lav" src="${ph}" alt="">`;const hue=[...String(mid)].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+  return`<span class="lav" style="background:hsl(${hue} 35% 52%)">${esc((name||'?').trim().charAt(0))}</span>`}
+function chatDraw(eid){
+  const pv=$('#chat-prev');if(pv&&pv.dataset.eid===eid&&CHAT[eid]?.length){const z=CHAT[eid].at(-1);pv.textContent=z.name+'：'+z.text}
+  const el=$('#chat-list');if(!el||el.dataset.eid!==eid)return;const Lm=CHAT[eid];if(!Lm)return;const e=ev(+el.dataset.no);
+  const near=el.scrollHeight-el.scrollTop-el.clientHeight<60;let lastD='',prev=null;
+  const WDs='日月火水木金土';
+  el.innerHTML=Lm.length?Lm.map(m=>{const d=new Date(m.t),dk=d.toDateString(),mine=meOk()?m.mid===S.me:m.mid==='幹事',tm=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    let h='';if(dk!==lastD){h+=`<div class="lsys">${d.getMonth()+1}/${d.getDate()}(${WDs[d.getDay()]})</div>`;lastD=dk;prev=null}
+    const cont=prev===m.mid;prev=m.mid;const x=mine||S.admin?`<button class="cmx" data-act="chatdel" data-eid="${esc(eid)}" data-t="${esc(m.t)}" aria-label="消す">消す</button>`:'',sa=mine||S.admin?' data-act="chatsel"':'';
+    const g=e&&m.mid!=='幹事'?grpOf(e,m.mid):'';
+    return h+(mine?`<div class="lrow me"><div class="lmeta">${x}<small>${tm}</small></div><div class="lb"${sa}>${esc(m.text).replace(/\n/g,'<br>')}</div></div>`
+      :`<div class="lrow${cont?' cont':''}">${cont?'<span class="lav sp"></span>':avatar(m.mid,m.name)}<div class="lcol">${cont?'':`<div class="lnm">${esc(m.name)}${g?` <i>${g}</i>`:''}</div>`}<div class="lbw"><div class="lb"${sa}>${esc(m.text).replace(/\n/g,'<br>')}</div><div class="lmeta"><small>${tm}</small>${x}</div></div></div></div>`)}).join(''):'<div class="lsys">まだメッセージはありません。<br>下のボタンからも送れます。</div>';
   if(near||el.dataset.first!=='1'){el.scrollTop=el.scrollHeight;el.dataset.first='1'}}
 async function chatPull(eid){try{const L=await chatApi('chatget',{eid});if(L){CHAT[eid]=L;chatDraw(eid)}}catch(e){}}
-function chatStart(){const el=$('#chat-list');const eid=el?el.dataset.eid:null;
-  if(eid!==chatEid){clearInterval(chatT);chatT=null;chatEid=eid}
+function chatStart(){const el=$('#chat-list')||$('#chat-prev');const eid=el?el.dataset.eid:null,full=!!$('#chat-list');
+  document.body.classList.toggle('inchat',full);
+  if(eid!==chatEid||full!==chatFull){clearInterval(chatT);chatT=null;chatEid=eid;chatFull=full}
   if(!eid)return;if(CHAT[eid])chatDraw(eid);chatPull(eid);
-  if(!chatT)chatT=setInterval(()=>{if(document.visibilityState==='visible'&&$('#chat-list'))chatPull(chatEid)},20000)}
+  if(!chatT)chatT=setInterval(()=>{if(document.visibilityState==='visible'&&($('#chat-list')||$('#chat-prev')))chatPull(chatEid)},full?6000:30000)}
+let chatFull=false;
+async function chatSend(eid,tx,b){if(!tx)return;if(b)b.disabled=true;const L=await chatApi('chat',{eid,text:tx});if(b)b.disabled=false;
+  if(L){const i=$('#chat-in');if(i&&i.value.trim()===tx){i.value='';i.style.height=''}CHAT[eid]=L;const el=$('#chat-list');if(el)el.dataset.first='';chatDraw(eid)}}
 function myPaid(e){if(!meOk()||e.cancel)return'';const v=(e.paid||{})[S.me],d=Math.round((parse(e.date)-today())/864e5);
   if(v!=null)return`<div class="paid ok">出場費 <b>✓ 支払い済み</b>（${yen(v)}）</div>`;
   if(d<=0&&Object.keys(e.paid||{}).length)return`<div class="paid">出場費 <b>まだ受け取っていません</b>（${yen(feeOf(e))}）</div>`;return''}
@@ -882,7 +919,7 @@ function annualCard(y){
 }
 const COL=['#0f5132','#1d4ed8','#b45309','#7c3aed','#be123c','#0e7490','#4d7c0f','#9a3412'];
 function av(m,sz){
-  const ph=m.photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.photo)?m.photo:null;
+  const ph=m.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.photo)?m.photo:null;
   let h=0;for(const c of m.id)h=(h*31+c.charCodeAt(0))>>>0;
   return ph?`<img class="av" src="${ph}" alt="" style="width:${sz}px;height:${sz}px">`:`<span class="av" style="width:${sz}px;height:${sz}px;background:${COL[h%COL.length]};font-size:${Math.round(sz*.42)}px">${esc(m.name.slice(0,1))}</span>`;
 }
@@ -1102,7 +1139,9 @@ document.addEventListener('click',ev2=>{
   else if(a==='hclose'){hdOpen=false;hdMe()}
   else if(a==='hadm'){hdOpen=false;hdMe();$('#m-adm').click()}
   else if(a==='hmem'){hdOpen=false;$('#m-mem').click()}
-  else if(a==='chatsend'){const i=$('#chat-in'),tx=(i?.value||'').trim();if(!tx)return;b.disabled=true;chatApi('chat',{eid:b.dataset.eid,text:tx}).then(L=>{b.disabled=false;if(L){i.value='';CHAT[b.dataset.eid]=L;$('#chat-list').dataset.first='';chatDraw(b.dataset.eid)}})}
+  else if(a==='chatsend'){chatSend(b.dataset.eid,($('#chat-in')?.value||'').trim(),b)}
+  else if(a==='chatsel'){b.closest('.lrow')?.classList.toggle('sel')}
+  else if(a==='chatq'){chatSend(b.dataset.eid,b.dataset.t,null)}
   else if(a==='chatdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='消す？';return}chatApi('chatdel',{eid:b.dataset.eid,t:b.dataset.t}).then(L=>{if(L){CHAT[b.dataset.eid]=L;chatDraw(b.dataset.eid)}})}
   else if(a==='helptab'){helpTab=b.dataset.v;render()}
   else if(a==='logout'){hdOpen=false;S.me=null;S.mpin='';rsvpEdit=null;save();render();toast('ログアウトしました')}
