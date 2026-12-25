@@ -48,6 +48,8 @@ body.inchat{overflow:hidden}body.inchat #nav{display:none}
 .lin{display:flex;gap:8px;align-items:flex-end;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--card)}.lin textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:20px;padding:9px 14px;font-size:16px;max-height:120px;background:var(--bg);color:var(--ink)}.lin textarea::placeholder{color:var(--mute)}
 .lsend{flex:0 0 42px;height:42px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:18px;cursor:pointer}.lsend:disabled{opacity:.5}
 .pastlink{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 14px;font-weight:700}.pastlink small{color:var(--mute);font-weight:600}
+.smap{margin:28px -14px 0;padding:22px 20px 18px;background:var(--g2);border-top:1px solid var(--line)}.smg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px 12px}
+.smc{display:flex;flex-direction:column;gap:2px}.smc b{font-size:13px;color:var(--mute);margin-bottom:2px}.smc button{all:unset;cursor:pointer;color:var(--ink);font-size:15px;padding:5px 0}.smc button:hover{text-decoration:underline}.smap>small{display:block;margin-top:16px;color:var(--mute);font-size:12px;text-align:center}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink,#111);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -402,7 +404,7 @@ function render(){
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
   const cur=view==='hcan'||view==='money'?'admin':view==='event'||view==='checkin'||view==='chat'||view==='past'||view==='pairing'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
-  $('#app').innerHTML=({past:vPast,chat:vChat,help:vHelp,schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
+  $('#app').innerHTML=({past:vPast,chat:vChat,help:vHelp,schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+(view==='chat'?'':siteMap())+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
   if(view==='member')drawChart();
   if(view==='admin')foldSettings();
@@ -461,6 +463,16 @@ function vSchedule(){
   ${homePair(n)}
   ${vYear(y)}`;
 }
+function siteMap(){
+  const a=(t,h,k)=>`<button type="button" data-act="smgo" data-h="${h}"${k?` data-k="${k}"`:''}>${t}</button>`;
+  const col=(h,items)=>`<div class="smc"><b>${h}</b>${items.join('')}</div>`;
+  const C=[
+    col('ホーム',[a('次の回の予定','schedule'),a('今年の年間予定','schedule','year'),a('過去の開催','past')]),
+    col('成績',[a('月間の成績','results','month'),a('年間ポイント','results','year'),a('いろいろランキング','results','boards')]),
+    col('メンバー',[a('メンバー一覧','members'),...(meOk()?[a('自分のページ','member-'+S.me)]:[])]),
+    ...(S.admin?[col('幹事',[a('幹事メニュー','admin'),a('お金の管理','money'),a('ハンデの分析','hcan'),a('設定','admin','set')])]:[]),
+    col('そのほか',[a('使い方','help'),...(meOk()?['<button type="button" data-act="logout">ログアウト</button>']:[])])];
+  return`<footer class="smap" aria-label="サイトマップ"><div class="smg">${C.join('')}</div><small>TAGC会 月例ハンデ戦</small></footer>`}
 let pastY=null;
 function vPast(){
   const P=years().filter(s=>s<S.season).sort((a,b)=>b-a);if(!P.length)return'<button class="back" data-go="schedule">‹ ホームに戻る</button><h2>過去の開催</h2><p class="note">まだありません。</p>';
@@ -1219,6 +1231,9 @@ document.addEventListener('click',ev2=>{
   else if(a==='chatqsave'||a==='chatqreset'){const L=a==='chatqreset'?[]:($('#cq-text')?.value||'').split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,12);saveChatQ(L).then(ok=>{if(ok){S.chatQ=L;render();toast(a==='chatqreset'?'定型文を最初の文に戻しました':'定型文を保存しました')}})}
   else if(a==='chatq'){chatSend(b.dataset.eid,b.dataset.t,null)}
   else if(a==='chatdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='消す？';return}chatApi('chatdel',{eid:b.dataset.eid,t:b.dataset.t}).then(L=>{if(L){CHAT[b.dataset.eid]=L;chatDraw(b.dataset.eid)}})}
+  else if(a==='smgo'){const h=b.dataset.h,k=b.dataset.k;if(h==='results'&&k)rkTab=k;go(h);
+    if(k==='year'&&h==='schedule')setTimeout(()=>{const t=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('年間予定'));t&&t.scrollIntoView({block:'start'})},80);
+    if(k==='set')setTimeout(()=>{const t=$('#seth');t&&t.scrollIntoView({block:'start'})},80)}
   else if(a==='helptab'){helpTab=b.dataset.v;render()}
   else if(a==='logout'){hdOpen=false;S.me=null;S.mpin='';rsvpEdit=null;save();render();toast('ログアウトしました')}
   else if(a==='resetmp'){const m=mem(b.dataset.id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当にリセット';return}resetMemberPin(m).then(ok=>{if(ok){toast(`${m.name}さんの暗証番号をリセットしました`);render()}})}
