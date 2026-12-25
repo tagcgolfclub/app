@@ -28,6 +28,8 @@ header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
 .hub{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px 12px 12px;display:flex;flex-direction:column;gap:2px;min-height:96px}
 .hub:hover{border-color:var(--g)}.hub .hi{font-size:22px}.hub b{font-size:15px}.hub small{font-size:12px;color:#667}
 .hub.hot{border:2px solid var(--gold);background:#fffaf0}.hub em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:700;background:var(--gold);color:#111;border-radius:999px;padding:2px 8px}
+.fold{padding:0}.fold>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'＋';color:var(--g);font-weight:900}.fold[open]>summary::after{content:'－'}.fold .fb{padding:0 16px 14px}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink,#111);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -320,6 +322,7 @@ function render(){
   $('#app').innerHTML=({schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
   if(view==='member')drawChart();
+  if(view==='admin')foldSettings();
   fillWx();
 }
 
@@ -878,6 +881,18 @@ function openWho(){
   $('#who-msg').textContent='登録されているお名前を、フルネームで入れてください。';$('#whod').hidden=false;$('#who-name').focus();
 }
 async function whoFind(){const q=$('#who-name').value.trim();if(!q)return null;const j=await api('findName',{name:q});return j?j.result:null}
+// 設定のカードを、見出しだけの折りたたみにする（開いた項目は覚えておく）
+const setOpen=new Set();
+function foldSettings(){const h=$('#seth');if(!h)return;let el=h.nextElementSibling;const cards=[];
+  while(el){const nx=el.nextElementSibling;
+    if(el.tagName==='H3'){const box=document.createElement('div');box.className='card';el.before(box);let x=el;while(x&&!(x!==el&&(x.tagName==='H3'||x.tagName==='H2'))&&!x.classList.contains('demo')){const n2=x.nextElementSibling;box.append(x);x=n2}cards.push(box);el=x;continue}
+    if(el.classList.contains('card'))cards.push(el);el=nx}
+  cards.forEach(c=>{const h3=c.querySelector('h3');if(!h3)return;const t=h3.textContent.trim();const d=document.createElement('details');d.className='card fold';d.open=setOpen.has(t);
+    const sm=document.createElement('summary');sm.textContent=t;d.append(sm);h3.remove();const body=document.createElement('div');body.className='fb';while(c.firstChild)body.append(c.firstChild);d.append(body);c.replaceWith(d);
+    d.addEventListener('toggle',()=>{d.open?setOpen.add(t):setOpen.delete(t)})});
+  const O=['新しいメンバーを追加','HC・60歳以上・暗証番号','メンバーへの案内','幹事の合言葉','出欠変更の通知先','ゴルフ場の情報','過去の記録の取り込み'],D=[...h.parentNode.querySelectorAll(':scope > details.fold')];
+  const at=h.nextElementSibling;D.sort((a,b)=>{const i=x=>{const k=O.indexOf(x.querySelector('summary').textContent);return k<0?99:k};return i(a)-i(b)}).forEach(d=>at.after(d)||0);
+  let prev=at;D.forEach(d=>{prev.after(d);prev=d})}
 function adminHub(){
   const n=S.events.find(e=>parse(e.date)>=today()&&!e.results&&!e.cancel);
   const todo=[...S.events].reverse().find(e=>!e.results&&!e.cancel&&parse(e.date)<today());
@@ -944,7 +959,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id!=='imp-file'||
 function vAdmin(){
   const link=S.viewKey?location.origin+location.pathname:'';
   return`${S.pinDefault?'<div class="warn">幹事の合言葉が初期値の「1234」のままです。下の「幹事の合言葉」で、すぐに変えてください。</div>':''}<h2>幹事メニュー</h2>${adminHub()}
-  <h2 style="margin-top:28px">設定</h2>
+  <h2 style="margin-top:28px" id="seth">設定</h2><p class="note" style="margin:-6px 0 8px">項目を押すと開きます。</p>
   <div class="card"><h3>メンバーへの案内</h3>
   ${link?`<p class="note" style="margin:0 0 4px">アプリのアドレス</p><p style="margin:0 0 6px;overflow-wrap:anywhere;font-size:14px">${esc(link)}</p>
   <p class="note" style="margin:0 0 4px">会の合言葉</p><p style="margin:0 0 8px;font-size:18px;font-weight:700">${esc(S.viewKey)}</p>
@@ -1022,7 +1037,7 @@ document.addEventListener('click',ev2=>{
   else if(a==='openres'){selEv=no;rkTab='month';go('results')}
   else if(a==='hentry'){selEv=no;rkTab='month';go('results');setTimeout(()=>document.querySelector(`[data-act=entry][data-no="${no}"]`)?.click(),60)}
   else if(a==='hyear'){rkTab='year';go('results')}
-  else if(a==='hnew'){setTimeout(()=>{const i=$('#nm-new');if(i){i.scrollIntoView({block:'center'});i.focus()}},30)}
+  else if(a==='hnew'){setOpen.add('新しいメンバーを追加');const dd=[...document.querySelectorAll('details.fold')].find(d=>d.querySelector('summary').textContent==='新しいメンバーを追加');if(dd)dd.open=true;setTimeout(()=>{const i=$('#nm-new');if(i){i.scrollIntoView({block:'center'});i.focus()}},30)}
   else if(a==='pickpair'||a==='pickres'){selEv=no;draft=null;render()}
   else if(a==='pedit'){pdraft={no,groups:(e.pairing||[{side:'OUT',time:'9:10',ids:[]}]).map(g=>({side:g.side,time:g.time,ids:[...g.ids]}))};render();scrollTo(0,0)}
   else if(a==='pcancel'){pdraft=null;render()}
