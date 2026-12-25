@@ -236,7 +236,7 @@ const API='https://script.google.com/macros/s/AKfycbyHuhqAdxZ8g6g2D254QeSVwqTViB
 const PK='tagc-prefs-v1';
 let K='';try{K=localStorage.getItem('tagc-key')||''}catch(e){}
 {const qk=new URLSearchParams(location.search).get('k');if(qk){K=qk;try{localStorage.setItem('tagc-key',K)}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}}
-const EMPTY={members:[],events:[],log:[],annual:{},apaid:{},courses:{},notices:[],chatQ:[],fee:3000,notify:{}};
+const EMPTY={members:[],events:[],log:[],annual:{},apaid:{},courses:{},notices:[],chatQ:[],pairMode:'hc',pairReq:{},fee:3000,notify:{}};
 async function getData(){const kp=S?{me:S.me,mpin:S.mpin,pin:S.pin}:{me:P.me,mpin:P.mpin||'',pin:P.pin||''};const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'get',k:K,pin:kp.pin,am:kp.me,ap:kp.mpin})});return r.json()}
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -699,7 +699,8 @@ function vPairing(){
   return`<h2>組み合わせ表</h2>${evPicker(list,e.no,'pickpair')}
   <div class="card"><div class="note">第${e.no}回</div><h3 style="font-size:20px;margin:0">${fmt(e.date)}　${esc(e.course)}</h3>
   <div class="note" style="margin-top:6px"><span class="tee b"></span>ブルーティー　<span class="tee w"></span>ホワイトティー（HC15以上・60歳以上）　受付 8:10まで</div>
-  ${S.admin?`<div class="row" style="margin-top:12px"><button class="btn s" data-act="autopair" data-no="${e.no}">参加者${yes}名から自動作成</button>${e.pairing?`<button class="btn s" data-act="pedit" data-no="${e.no}">手で変更</button>`:`<button class="btn s o" data-act="pedit" data-no="${e.no}">手で作る</button>`}${e.pairing?`<button class="btn s o" data-act="copypair" data-no="${e.no}">LINE用にコピー</button>`:''}</div><p class="note" style="margin:6px 0 0">自動作成はHC順に4人ずつ分け、OUT/INと 9:10・9:18・9:25 を割り当てます（試作のため並べ方は仮）。</p>`:''}
+  ${S.admin?`<div class="row" style="margin-top:12px"><button class="btn s" data-act="autopair" data-no="${e.no}">参加者${yes}名から自動作成</button>${e.pairing?`<button class="btn s" data-act="pedit" data-no="${e.no}">手で変更</button>`:`<button class="btn s o" data-act="pedit" data-no="${e.no}">手で作る</button>`}${e.pairing?`<button class="btn s o" data-act="copypair" data-no="${e.no}">LINE用にコピー</button>`:''}</div><p class="note" style="margin:6px 0 0">自動作成は「自動作成の設定」の組み方と希望に沿って4人ずつに分け、OUT/INと 9:10・9:18・9:25… を割り当てます。</p>`:''}
+  ${pairPrefCard(e)}
   </div>
   ${e.pairing?pairGrid(e):'<p class="note">組み合わせはまだ作成されていません。</p>'}`;
 }
@@ -734,14 +735,53 @@ function homePair(n){
   ${pairGrid(n)}
   <p class="note"><span class="tee b"></span>ブルーティー　<span class="tee w"></span>ホワイトティー（HC15以上・60歳以上）</p>`;
 }
+// 自動の組み合わせ：「同じ組の希望」をまとめてから、ハンデ順か、上手な人と初心者を混ぜて組に分ける
+let prefOpen=0;
+const pairMode=()=>S.pairMode==='mix'?'mix':'hc';
+const pairReqOf=e=>((S.pairReq||{})[e.id]||[]).filter(x=>Array.isArray(x)&&x.length===2);
+async function savePairPref(e){const j=await api('setPairPref',{mode:pairMode(),eid:e?e.id:'',req:e?pairReqOf(e):[]});return!!j}
+function pairUnits(e,ids){const par={};ids.forEach(i=>par[i]=i);const f=x=>par[x]===x?x:(par[x]=f(par[x]));
+  pairReqOf(e).forEach(([a,b])=>{if(a in par&&b in par)par[f(a)]=f(b)});
+  const U={};ids.forEach(i=>(U[f(i)]??=[]).push(i));return Object.values(U)}
 function autoPair(e){
+  const hc=id=>mem(id)?.hc??40;
   const ids=S.members.filter(m=>e.rsvp[m.id]==='y').sort((a,b)=>(a.hc??40)-(b.hc??40)).map(m=>m.id);
-  const n=Math.ceil(ids.length/4),groups=Array.from({length:n},()=>[]);
-  const base=Math.floor(ids.length/n),extra=ids.length%n;let k=0;
-  groups.forEach((g,i)=>{const sz=base+(i<extra?1:0);for(let j=0;j<sz;j++)g.push(ids[k++])});
-  const half=Math.ceil(n/2),times=['9:10','9:18','9:25','9:33','9:41','9:49'];
-  e.pairing=groups.map((g,i)=>({side:i<half?'OUT':'IN',time:times[i<half?i:i-half],ids:g}));
+  if(!ids.length){e.pairing=[];return}
+  const n=Math.ceil(ids.length/4),base=Math.floor(ids.length/n),extra=ids.length%n;
+  const cap=Array.from({length:n},(_,i)=>base+(i<extra?1:0)),G=Array.from({length:n},()=>[]);
+  const units=pairUnits(e,ids).map(u=>u.sort((a,b)=>hc(a)-hc(b)));
+  const big=units.filter(u=>u.length>1).sort((a,b)=>b.length-a.length),single=units.filter(u=>u.length===1).map(u=>u[0]);
+  const free=i=>cap[i]-G[i].length,avgHc=i=>G[i].length?G[i].reduce((t,x)=>t+hc(x),0)/G[i].length:null;
+  let over=[];
+  if(pairMode()==='hc'){
+    // ハンデ順：まとまり（希望の人たち）と1人ずつを、ハンデの少ない順に前の組から詰める
+    const all=[...big,...single.map(x=>[x])].sort((a,b)=>Math.min(...a.map(hc))-Math.min(...b.map(hc)));let gi=0;
+    all.forEach(u=>{if(u.length>4){over.push(u);u=u.slice(0,4)}let k=gi;while(k<n&&free(k)<u.length)k++;if(k>=n){k=G.findIndex((g,i)=>free(i)>=u.length);if(k<0)k=free.length?G.map((g,i)=>i).sort((a,b)=>free(b)-free(a))[0]:0}G[k].push(...u);while(gi<n&&free(gi)<=0)gi++});
+  }else{
+    // 混ぜる：希望のまとまりを先に空きの多い組へ。残りはハンデ順に、組を行ったり来たり（蛇行）して1人ずつ配る
+    big.forEach(u=>{if(u.length>4){over.push(u);u=u.slice(0,4)}const k=G.map((g,i)=>i).filter(i=>free(i)>=u.length).sort((a,b)=>free(b)-free(a))[0]??G.map((g,i)=>i).sort((a,b)=>free(b)-free(a))[0];G[k].push(...u)});
+    let dir=1,k=0;
+    single.forEach(id=>{let t=0;while(free(k)<=0&&t<2*n){k+=dir;if(k>=n){k=n-1;dir=-1}else if(k<0){k=0;dir=1}t++}
+      if(free(k)<=0)k=G.map((g,i)=>i).sort((a,b)=>free(b)-free(a))[0];G[k].push(id);k+=dir;if(k>=n){k=n-1;dir=-1}else if(k<0){k=0;dir=1}});
+  }
+  G.forEach(g=>g.sort((a,b)=>hc(a)-hc(b)));
+  const half=Math.ceil(n/2),times=['9:10','9:18','9:25','9:33','9:41','9:49','9:57','10:05'];
+  e.pairing=G.filter(g=>g.length).map((g,i)=>({side:i<half?'OUT':'IN',time:times[i<half?i:i-half]||'',ids:g}));
+  e.pairOver=over.length;
 }
+function pairPrefCard(e){
+  if(!S.admin||e.results)return'';
+  const yesM=S.members.filter(m=>e.rsvp[m.id]==='y'),R=pairReqOf(e);
+  const opts=sel=>`<option value="">選ぶ</option>`+yesM.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name)}（${m.hc??'—'}）</option>`).join('');
+  return`<details class="card fold" style="margin-top:10px"${prefOpen?' open':''}><summary>自動作成の設定</summary><div class="fb">
+  <p style="margin:0 0 6px;font-weight:700">組み方</p>
+  <div class="seg" style="margin-bottom:10px"><button data-act="pmode" data-v="hc" aria-pressed="${pairMode()==='hc'}">ハンデ順</button><button data-act="pmode" data-v="mix" aria-pressed="${pairMode()==='mix'}">ハンデを混ぜる</button></div>
+  <p class="note" style="margin:-4px 0 10px">${pairMode()==='mix'?'ハンデ順に並べて、1組目→最後の組→1組目…と行ったり来たり配ります。どの組にも上手な人と初心者が入ります。':'ハンデの少ない人から順に、前の組から4人ずつ入れます。'}この設定はすべての回で使います。</p>
+  <p style="margin:0 0 6px;font-weight:700">同じ組にしたい人（この回だけ）</p>
+  ${R.length?R.map((x,i)=>`<div class="row" style="justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span>${esc(nm(x[0]))} ＋ ${esc(nm(x[1]))}</span><button class="back" data-act="preqdel" data-no="${e.no}" data-i="${i}">外す</button></div>`).join(''):'<p class="note" style="margin:0 0 6px">まだありません。</p>'}
+  <div class="row" style="margin-top:6px"><select id="pq-a" style="flex:1">${opts('')}</select><span>と</span><select id="pq-b" style="flex:1">${opts('')}</select><button class="btn s" data-act="preqadd" data-no="${e.no}">追加</button></div>
+  <p class="note" style="margin:6px 0 0">「参加」と答えた人から選べます。AさんとB、BさんとCのように続けると3人が同じ組になります。1組は最大4人です。希望を変えたら「自動作成」を押し直してください。</p>
+  </div></details>`}
 
 function resTabs(){return`<div class="seg">${[['month','月間'],['year','年間ポイント'],['boards','いろいろランキング']].map(([k,l])=>`<button data-act="rktab" data-k="${k}" aria-pressed="${rkTab===k}">${l}</button>`).join('')}</div>`}
 function vResults(){
@@ -1208,6 +1248,10 @@ document.addEventListener('click',ev2=>{
   else if(a==='pgadd'){const G=pdraft.groups,L=G.at(-1);G.push({side:L?.side||'OUT',time:'',ids:[]});render()}
   else if(a==='pgdel'){pdraft.groups.splice(+b.dataset.i,1);render()}
   else if(a==='psave'){const bad=pdraft.groups.find(g=>g.ids.length&&!/^\d{1,2}:\d{2}$/.test(g.time.trim()));if(bad){toast('スタート時間は「9:10」の形で入れてください');return}savePairing(e)}
+  else if(a==='pmode'){S.pairMode=b.dataset.v;prefOpen=1;const e0=ev(selEv);savePairPref(e0,true);render()}
+  else if(a==='preqadd'){const e0=ev(+b.dataset.no),x=$('#pq-a').value,y=$('#pq-b').value;if(!x||!y||x===y){toast('2人を選んでください');return}
+    const R=((S.pairReq??={})[e0.id]??=[]);if(R.some(r=>r.includes(x)&&r.includes(y)))return;R.push([x,y]);prefOpen=1;savePairPref(e0).then(ok=>ok&&toast(`${nm(x)}さんと${nm(y)}さんを同じ組にします`));render()}
+  else if(a==='preqdel'){const e0=ev(+b.dataset.no);(S.pairReq[e0.id]||[]).splice(+b.dataset.i,1);prefOpen=1;savePairPref(e0);render()}
   else if(a==='autopair'){if(e.pairing&&!b.dataset.ok){b.dataset.ok=1;b.textContent='今の組み合わせを置き換えます。もう一度押す';return}autoPair(e);render();api('savePairing',{eid:e.id,pairing:e.pairing}).then(j=>j&&toast(`${ev(no)?.pairing?.length}組を作成して保存しました`))}
   else if(a==='copypair')copy(pairText(e));
   else if(a==='copyres')copy(resText(e));
