@@ -30,6 +30,7 @@ header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
 .hub.hot{border:2px solid var(--gold);background:#fffaf0}.hub em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:700;background:var(--gold);color:#111;border-radius:999px;padding:2px 8px}
 .fold{padding:0}.fold>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:'＋';color:var(--g);font-weight:900}.fold[open]>summary::after{content:'－'}.fold .fb{padding:0 16px 14px}
+.hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e5e9e6)}.hs:first-of-type{border-top:0}.hn{flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--g);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}.hs p{margin:2px 0 0;color:#445;font-size:15px;line-height:1.6}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink,#111);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -298,7 +299,7 @@ let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,sh
 function route(){
   const h=location.hash.slice(1);
   const ci=h.match(/^checkin-(\d+)$/),m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
-  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(h==='money'&&S.admin){view='money';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
+  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(h==='help'){view='help';arg=null}else if(h==='money'&&S.admin){view='money';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
   if(view==='admin'&&!S.admin)view='schedule';
   draft=null;pdraft=null;render();scrollTo(0,0);
 }
@@ -307,20 +308,74 @@ function toast(t,kind){const e=$('#toast');e.textContent=t;e.classList.toggle('e
 
 function hdMe(){const h=$('#hd-me');if(!h)return;const lab=meOk()?`${esc(nm(S.me))}さん`:'ログイン';
   const adm=S.admin?`<a href="#money" data-act="hclose">お金の管理</a><a href="#hcan" data-act="hclose">ハンデの分析</a><button type="button" data-act="hmem">メンバー表示に戻る</button>`:`<button type="button" data-act="hadm">幹事メニュー</button>`;
-  h.innerHTML=`<button type="button" class="${meOk()?'in':''}" data-act="hmenu" aria-haspopup="true" aria-expanded="${!!hdOpen}">${S.admin?'<span class="hadm">幹事</span>':''}${lab} ▾</button>${hdOpen?`<div class="hmenu" role="menu">${meOk()?`<small>ログイン中</small><a href="#member-${S.me}" data-act="hclose">自分のページ</a>`:`<button type="button" data-act="who">ログインする</button>`}${adm}${meOk()?'<button type="button" data-act="logout">ログアウト</button>':''}</div>`:''}`}
+  h.innerHTML=`<button type="button" class="${meOk()?'in':''}" data-act="hmenu" aria-haspopup="true" aria-expanded="${!!hdOpen}">${S.admin?'<span class="hadm">幹事</span>':''}${lab} ▾</button>${hdOpen?`<div class="hmenu" role="menu">${meOk()?`<small>ログイン中</small><a href="#member-${S.me}" data-act="hclose">自分のページ</a>`:`<button type="button" data-act="who">ログインする</button>`}${adm}<a href="#help" data-act="hclose">使い方</a>${meOk()?'<button type="button" data-act="logout">ログアウト</button>':''}</div>`:''}`}
 let hdOpen=false;
 function vLogin(){return`<div class="card" style="margin-top:20px;text-align:center"><h3 style="font-size:20px">TAGC会 メンバー専用</h3>
   <p class="note" style="margin:0 0 14px">予定・組み合わせ・成績は、ログインした会員だけが見られます。<br>初めての人は、フルネームを入れて、自分で決めた4桁の暗証番号を登録してください。</p>
   <button type="button" class="btn" data-act="who" style="width:100%">ログインする</button>
   <p class="note" style="margin:14px 0 0">暗証番号を忘れたときは、幹事に連絡してください。</p>
-  <button type="button" class="back" data-act="hadm" style="margin-top:10px">幹事の方はこちら</button></div>`}
+  <button type="button" class="back" data-act="hadm" style="margin-top:10px">幹事の方はこちら</button>
+  <div><a class="back" href="#help" style="display:inline-block;margin-top:4px">使い方を見る</a></div></div>`}
+let helpTab='m';
+function vHelp(){
+  const st=(n,t,b)=>`<div class="hs"><div class="hn">${n}</div><div><b>${t}</b><p>${b}</p></div></div>`;
+  const sec=(t,items)=>`<div class="card"><h3>${t}</h3>${items.join('')}</div>`;
+  const M=[
+    sec('はじめてのログイン',[
+      st(1,'「ログインする」を押す','画面右上のボタン、またはトップの「ログインする」から始めます。'),
+      st(2,'フルネームを入れる','名簿と同じ名前を入れます。空白や全角・半角の違いは気にしなくて大丈夫です。「登録されていません」と出たら、幹事に連絡してください。'),
+      st(3,'4桁の暗証番号を決める','初めての人は、自分で決めた4桁の番号を登録します。次からは名前と番号でログインします。'),
+      `<p class="note">暗証番号を忘れたときは、幹事に連絡してください。リセットすると、もう一度自分で決め直せます。</p>`]),
+    sec('スマホのホーム画面に置く',[
+      st('iPhone','Safariで開いて「共有」→「ホーム画面に追加」','アプリのようにアイコンから開けます。'),
+      st('Android','Chromeで開いて右上の︙→「ホーム画面に追加」','同じようにアイコンから開けます。')]),
+    sec('出欠を答える',[
+      st(1,'トップの「参加・不参加・未定」を押す','次の回の日付の下にボタンがあります。押すと回答が保存され、幹事の画面に出ます。'),
+      st(2,'変えたいときは「修正する」','締切（開催の14日前）までは自分で何度でも変えられます。変えると幹事にお知らせが届きます。'),
+      st(3,'締切を過ぎたら幹事へ','締切のあとは自分では変えられません。幹事に連絡すると、幹事が直してくれます。')]),
+    sec('当日に見るところ',[
+      st('🗺','トップの緑の部分','天気予報（約2週間前から）、ルート案内、ゴルフ場のホームページ、電話のボタンがあります。'),
+      st('👥','「組合せ」タブ','自分の組・スタート時間・OUT/INが見られます。'),
+      st('💴','出場費','受付で幹事に渡すと、アプリに「支払い済み」と出ます。')]),
+    sec('成績とメンバー',[
+      st('📊','「成績」タブ','月間・年間の順位と、いろいろランキングが見られます。'),
+      st('👤','名前を押す','その人のページで、出場回数・平均・ベスト・グラフなどが見られます。'),
+      st('📷','自分のページ','右上のボタン→「自分のページ」で、顔写真を登録できます。')])];
+  const A=[
+    sec('幹事として入る',[
+      st(1,'右上のボタン→「幹事メニュー」','幹事の合言葉を入れると、下のタブに「幹事」が出ます。'),
+      st(2,'「幹事」タブを開く','やることが「開催前・当日・開催後・メンバー・ハンデ」の順に並んでいます。金色の枠のボタンは、今やることがあるものです。')]),
+    sec('開催前',[
+      st('📅','予定を追加・変更','日付とゴルフ場を入れます。ゴルフ場の名前を入れると、住所・電話などの候補が出ます。'),
+      st('✅','出欠の状況','回の画面で誰が参加か見られます。締切後の変更は「幹事が出欠を入れる」で直します。'),
+      st('👥','組み合わせを作る','参加者を組に分けて、スタート時間・OUT/INを入れます。'),
+      st('📣','お知らせを出す','メンバーのトップに表示されます。'),
+      st('🔔','出欠の変更','締切前に回答を変えた人の一覧です。確認したら済みにします。')]),
+    sec('当日',[
+      st('💴','受付','来た人から出場費を受け取ったら、名前の✓を押します。'),
+      st('📝','成績を入れる','ゴルフ場の集計表の写真を読み取るか、手で入れます。ハンデのない人は「無」を選ぶと順位から外れます。')]),
+    sec('開催後',[
+      st('🏆','賞金・プールを入れる','回の結果画面で、順位ごとの賞金・ベスグロ賞・年間プールを入れます。'),
+      st('💰','お金の管理','集金・賞金・プールの残りが見られます。賞金を渡したら✓を付けます。'),
+      st('📈','年間ランキング','年末の年間賞金もここで確認します。')]),
+    sec('メンバー・ハンデ・設定',[
+      st('➕','メンバーを追加','名前を入れて追加します。'),
+      st('⛳','HC・暗証番号','ハンデや60歳以上の変更、暗証番号のリセットができます。'),
+      st('🔍','ハンデの分析','ハンデの層ごとの入賞率や、メンバーごとの目安ハンデが見られます。'),
+      st('⚙','設定','メンバーへの案内文、幹事の合言葉、通知先、ゴルフ場の情報などは「幹事」タブの下の「設定」で、押すと開きます。')])];
+  const tab=S.admin&&helpTab==='a'?'a':'m';
+  return`<button class="back" data-go="schedule">‹ 戻る</button>
+  <h2>使い方</h2>
+  ${S.admin?`<div class="seg" style="margin-bottom:12px"><button data-act="helptab" data-v="m" aria-pressed="${tab==='m'}">メンバー</button><button data-act="helptab" data-v="a" aria-pressed="${tab==='a'}">幹事</button></div>`:''}
+  ${(tab==='a'?A:M).join('')}
+  <p class="note" style="margin:10px 2px">わからないことは幹事に聞いてください。</p>`}
 function render(){
   hdMe();
-  if(!meOk()&&!S.unlocked){$('#nav').innerHTML='';$('#app').innerHTML=vLogin();return}
+  if(!meOk()&&!S.unlocked){$('#nav').innerHTML='';$('#app').innerHTML=view==='help'?vHelp():vLogin();return}
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
   const cur=view==='hcan'||view==='money'?'admin':view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
-  $('#app').innerHTML=({schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
+  $('#app').innerHTML=({help:vHelp,schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
   if(view==='member')drawChart();
   if(view==='admin')foldSettings();
@@ -1019,6 +1074,7 @@ document.addEventListener('click',ev2=>{
   else if(a==='hclose'){hdOpen=false;hdMe()}
   else if(a==='hadm'){hdOpen=false;hdMe();$('#m-adm').click()}
   else if(a==='hmem'){hdOpen=false;$('#m-mem').click()}
+  else if(a==='helptab'){helpTab=b.dataset.v;render()}
   else if(a==='logout'){hdOpen=false;S.me=null;S.mpin='';rsvpEdit=null;save();render();toast('ログアウトしました')}
   else if(a==='resetmp'){const m=mem(b.dataset.id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当にリセット';return}resetMemberPin(m).then(ok=>{if(ok){toast(`${m.name}さんの暗証番号をリセットしました`);render()}})}
   else if(a==='rsvpedit'){rsvpEdit=no;render()}
