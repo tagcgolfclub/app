@@ -450,7 +450,7 @@ function vSchedule(){
     <div class="dt">${parse(n.date).getMonth()+1}月${parse(n.date).getDate()}日<span>${WD[parse(n.date).getDay()]}曜日</span></div>
     <div class="co">${esc(n.course)}</div>
     <div class="hx"><span data-wxs="${n.no}"></span><a class="hb" href="${routeOf(n)}" target="_blank" rel="noopener">🗺 ルート案内</a>${/^https:\/\//.test(crs(n).url||'')?`<a class="hb" href="${esc(crs(n).url)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${crs(n).phone?`<a class="hb" href="tel:${esc(crs(n).phone.replace(/[^0-9+]/g,''))}">📞 電話</a>`:''}${chatCan(n)?`<a class="hb" href="#chat-${n.no}" target="_blank" rel="noopener">💬 チャット</a>`:''}</div>
-    <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ 出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}</span>
+    <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ ${closed(n)?`出欠は締切済み（${deadline.getMonth()+1}/${deadline.getDate()}）`:`出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}`}</span>
     ${meSelect()}
     ${!meOk()?'<div class="ask">↑ ログインすると、出欠を回答できます</div>':(!n.rsvp[S.me]||rsvpEdit===n.no)&&!(closed(n)&&!S.admin)?'<div class="ask">この回に参加しますか？</div>':''}
     ${meOk()?rsvpBtns(n):''}
