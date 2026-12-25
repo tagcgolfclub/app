@@ -144,7 +144,7 @@ function load() {
   const log = rows('log').map(r => ({ t: new Date(r[0]).getTime(), id: String(r[1]), eid: String(r[3]), from: ANS_R[r[4]], to: ANS_R[r[5]], seen: r[6] === true || r[6] === '済' }))
     .filter(x => x.from && x.to).sort((a, b) => b.t - a.t).slice(0, 200);
   log.forEach(x => { const e = byId[x.eid]; x.no = e ? e.no : null; });
-  return { members, events: evs, log, annual: annualPrizes(), apaid: annualPaid(), courses: jsonSetting('コース情報', {}), wx: jsonSetting('過去の天気', {}), notices: jsonSetting('お知らせ', []), fee: num(setting('出場費')) || 3000, notify: { line: setting('LINE通知') === 'する', mail: setting('メール通知') === 'する', addr: '' } };
+  return { members, events: evs, log, annual: annualPrizes(), apaid: annualPaid(), courses: jsonSetting('コース情報', {}), wx: jsonSetting('過去の天気', {}), notices: jsonSetting('お知らせ', []), chatQ: jsonSetting('チャットの定型文', []), fee: num(setting('出場費')) || 3000, notify: { line: setting('LINE通知') === 'する', mail: setting('メール通知') === 'する', addr: '' } };
 }
 
 /* ---------- 書き込み ---------- */
@@ -535,3 +535,8 @@ ACTIONS.chatdel = function (q) {
   return chatList(q.eid);
 };
 ACTIONS.chatdel.light = true;
+
+ACTIONS.setChatQ = admin(function (q) {
+  const L = (Array.isArray(q.list) ? q.list : []).map(x => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 12);
+  setSetting('チャットの定型文', JSON.stringify(L));
+});
