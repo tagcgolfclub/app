@@ -31,6 +31,9 @@ header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
 .fold{padding:0}.fold>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:'＋';color:var(--g);font-weight:900}.fold[open]>summary::after{content:'－'}.fold .fb{padding:0 16px 14px}
 .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e5e9e6)}.hs:first-of-type{border-top:0}.hn{flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--g);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}.hs p{margin:2px 0 0;color:#445;font-size:15px;line-height:1.6}
+.chat{max-height:340px;overflow-y:auto;background:#f3f6f4;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.cm{max-width:85%;align-self:flex-start;background:#fff;border-radius:12px 12px 12px 4px;padding:6px 10px;box-shadow:0 1px 1px rgba(0,0,0,.05)}.cm.me{align-self:flex-end;background:#dff0e6;border-radius:12px 12px 4px 12px}
+.cmh{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#556}.cmh b{color:#223}.cmb{font-size:15px;line-height:1.5;word-break:break-word}.cmx{margin-left:auto;border:0;background:none;color:#889;cursor:pointer;font-size:13px;padding:0 2px}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink,#111);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -336,7 +339,8 @@ function vHelp(){
     sec('当日に見るところ',[
       st('🗺','トップの緑の部分','天気予報（約2週間前から）、ルート案内、ゴルフ場のホームページ、電話のボタンがあります。'),
       st('👥','「組合せ」タブ','自分の組・スタート時間・OUT/INが見られます。'),
-      st('💴','出場費','受付で幹事に渡すと、アプリに「支払い済み」と出ます。')]),
+      st('💴','出場費','受付で幹事に渡すと、アプリに「支払い済み」と出ます。'),
+      st('💬','参加者チャット','回の画面の下にあります。「参加」と答えた人と幹事だけが書き込めます。通知は出ないので、当日はときどき開いて見てください。')]),
     sec('成績とメンバー',[
       st('📊','「成績」タブ','月間・年間の順位と、いろいろランキングが見られます。'),
       st('👤','名前を押す','その人のページで、出場回数・平均・ベスト・グラフなどが見られます。'),
@@ -380,6 +384,7 @@ function render(){
   if(view==='member')drawChart();
   if(view==='admin')foldSettings();
   fillWx();
+  chatStart();
 }
 
 const hasPin=m=>m?.hasPin??!!m?.mpin;
@@ -420,7 +425,7 @@ function vSchedule(){
     <div class="no">次回のゴルフ会 ・ 第${n.no}回</div>
     <div class="dt">${parse(n.date).getMonth()+1}月${parse(n.date).getDate()}日<span>${WD[parse(n.date).getDay()]}曜日</span></div>
     <div class="co">${esc(n.course)}</div>
-    <div class="hx"><span data-wxs="${n.no}"></span><a class="hb" href="${routeOf(n)}" target="_blank" rel="noopener">🗺 ルート案内</a>${/^https:\/\//.test(crs(n).url||'')?`<a class="hb" href="${esc(crs(n).url)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${crs(n).phone?`<a class="hb" href="tel:${esc(crs(n).phone.replace(/[^0-9+]/g,''))}">📞 電話</a>`:''}</div>
+    <div class="hx"><span data-wxs="${n.no}"></span><a class="hb" href="${routeOf(n)}" target="_blank" rel="noopener">🗺 ルート案内</a>${/^https:\/\//.test(crs(n).url||'')?`<a class="hb" href="${esc(crs(n).url)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${crs(n).phone?`<a class="hb" href="tel:${esc(crs(n).phone.replace(/[^0-9+]/g,''))}">📞 電話</a>`:''}${chatCan(n)?`<a class="hb" href="#event-${n.no}">💬 チャット</a>`:''}</div>
     <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ 出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}</span>
     ${meSelect()}
     ${!meOk()?'<div class="ask">↑ ログインすると、出欠を回答できます</div>':(!n.rsvp[S.me]||rsvpEdit===n.no)&&!(closed(n)&&!S.admin)?'<div class="ask">この回に参加しますか？</div>':''}
@@ -480,6 +485,7 @@ function vEvent(){
     ${courseEd(e)}
   </div>`:''}
   ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}${myPaid(e)}</div>`:myPaid(e)?`<div class="card" style="padding:4px 16px 14px">${myPaid(e)}</div>`:''}
+  ${chatCard(e)}
   ${S.admin&&open?`<div class="card"><h3>幹事が出欠を入れる</h3><p class="note" style="margin:-4px 0 8px">${closed(e)?'締切を過ぎたので、メンバーは自分では変えられません。連絡があった人はここで変えてください。':'電話やLINEで連絡があった人の分を入れられます。'}</p>
     <select id="ar-mid" style="width:100%" aria-label="メンバー"><option value="">名前を選ぶ…</option>${S.members.map(m=>`<option value="${m.id}">${esc(m.name)}（${e.rsvp[m.id]?RL[e.rsvp[m.id]]:'未回答'}）</option>`).join('')}</select>
     <div class="rsvp" style="margin-top:8px">${[['y','参加'],['n','不参加'],['m','未定']].map(([k,l])=>`<button data-act="admrsvp" data-no="${e.no}" data-v="${k}">${l}</button>`).join('')}</div></div>`:''}
@@ -512,6 +518,28 @@ function vCheckin(){
   <div class="card"><h3>当日来た人を足す</h3><select id="ci-add" data-no="${e.no}" style="width:100%"><option value="">名前を選ぶ…</option>${others.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>
   <p class="note" style="margin:6px 0 0">選ぶと、その人を${yen(fee)}受け取り済みにします。</p></div>`;
 }
+/* ---------- 参加者チャット ---------- */
+const CHAT={};let chatT=null,chatEid=null;
+const chatCan=e=>!!e&&!e.cancel&&(S.admin||meOk()&&(e.rsvp[S.me]==='y'||(e.pairing||[]).some(g=>(g.ids||[]).includes(S.me))));
+async function chatApi(action,body){ // サーバーのチャット（画面は描き直さない）
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pin:S.pin,k:K,am:S.me||'',ap:S.mpin||'',...body})});const j=await r.json();
+    if(!j.ok){if(action!=='chatget')toast(j.error||'送れませんでした');return null}return j.result}catch(e){if(action!=='chatget')toast('通信できませんでした。もう一度お試しください');return null}}
+function chatCard(e){
+  if(!e||e.cancel)return'';
+  if(!chatCan(e))return meOk()?`<div class="card"><h3>💬 参加者チャット</h3><p class="note" style="margin:0">この回に「参加」と答えた人だけが使えます。</p></div>`:'';
+  return`<div class="card"><h3>💬 参加者チャット</h3><p class="note" style="margin:-4px 0 8px">この回の参加者と幹事だけが見られます。「遅れます」などの連絡にどうぞ。通知は出ません。</p>
+  <div class="chat" id="chat-list" data-eid="${esc(e.id)}"><span class="note">読み込み中…</span></div>
+  <div class="row" style="margin-top:8px;align-items:flex-end"><textarea id="chat-in" rows="2" maxlength="300" placeholder="メッセージを入れる" style="flex:1"></textarea><button class="btn s" data-act="chatsend" data-eid="${esc(e.id)}">送る</button></div></div>`}
+function chatDraw(eid){const el=$('#chat-list');if(!el||el.dataset.eid!==eid)return;const L=CHAT[eid];if(!L)return;
+  const td=new Date().toDateString(),near=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+  el.innerHTML=L.length?L.map(m=>{const d=new Date(m.t),mine=meOk()?m.mid===S.me:m.mid==='幹事',tm=(d.toDateString()===td?'':`${d.getMonth()+1}/${d.getDate()} `)+`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    return`<div class="cm${mine?' me':''}"><div class="cmh"><b>${esc(m.name)}</b><small>${tm}</small>${mine||S.admin?`<button class="cmx" data-act="chatdel" data-eid="${esc(eid)}" data-t="${esc(m.t)}" aria-label="消す">×</button>`:''}</div><div class="cmb">${esc(m.text).replace(/\n/g,'<br>')}</div></div>`}).join(''):'<span class="note">まだ書き込みはありません。</span>';
+  if(near||el.dataset.first!=='1'){el.scrollTop=el.scrollHeight;el.dataset.first='1'}}
+async function chatPull(eid){try{const L=await chatApi('chatget',{eid});if(L){CHAT[eid]=L;chatDraw(eid)}}catch(e){}}
+function chatStart(){const el=$('#chat-list');const eid=el?el.dataset.eid:null;
+  if(eid!==chatEid){clearInterval(chatT);chatT=null;chatEid=eid}
+  if(!eid)return;if(CHAT[eid])chatDraw(eid);chatPull(eid);
+  if(!chatT)chatT=setInterval(()=>{if(document.visibilityState==='visible'&&$('#chat-list'))chatPull(chatEid)},20000)}
 function myPaid(e){if(!meOk()||e.cancel)return'';const v=(e.paid||{})[S.me],d=Math.round((parse(e.date)-today())/864e5);
   if(v!=null)return`<div class="paid ok">出場費 <b>✓ 支払い済み</b>（${yen(v)}）</div>`;
   if(d<=0&&Object.keys(e.paid||{}).length)return`<div class="paid">出場費 <b>まだ受け取っていません</b>（${yen(feeOf(e))}）</div>`;return''}
@@ -1074,6 +1102,8 @@ document.addEventListener('click',ev2=>{
   else if(a==='hclose'){hdOpen=false;hdMe()}
   else if(a==='hadm'){hdOpen=false;hdMe();$('#m-adm').click()}
   else if(a==='hmem'){hdOpen=false;$('#m-mem').click()}
+  else if(a==='chatsend'){const i=$('#chat-in'),tx=(i?.value||'').trim();if(!tx)return;b.disabled=true;chatApi('chat',{eid:b.dataset.eid,text:tx}).then(L=>{b.disabled=false;if(L){i.value='';CHAT[b.dataset.eid]=L;$('#chat-list').dataset.first='';chatDraw(b.dataset.eid)}})}
+  else if(a==='chatdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='消す？';return}chatApi('chatdel',{eid:b.dataset.eid,t:b.dataset.t}).then(L=>{if(L){CHAT[b.dataset.eid]=L;chatDraw(b.dataset.eid)}})}
   else if(a==='helptab'){helpTab=b.dataset.v;render()}
   else if(a==='logout'){hdOpen=false;S.me=null;S.mpin='';rsvpEdit=null;save();render();toast('ログアウトしました')}
   else if(a==='resetmp'){const m=mem(b.dataset.id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当にリセット';return}resetMemberPin(m).then(ok=>{if(ok){toast(`${m.name}さんの暗証番号をリセットしました`);render()}})}

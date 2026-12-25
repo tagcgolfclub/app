@@ -20,8 +20,9 @@ const SHEETS = {
   log:     ['日時', 'メンバーID', '氏名', '回ID', '変更前', '変更後', '確認済み'],
   settings:['項目', '値'],
   paid:    ['回ID', 'メンバーID', '氏名', '金額', '受け取り日時'],
+  chat:    ['回ID', 'メンバーID', '氏名', '本文', '日時'],
 };
-const SHEET_NAMES = { members: 'メンバー', events: '予定', rsvp: '出欠', pairing: '組み合わせ', results: '成績', log: '出欠変更履歴', settings: '設定', paid: '出場費の受付' };
+const SHEET_NAMES = { members: 'メンバー', events: '予定', rsvp: '出欠', pairing: '組み合わせ', results: '成績', log: '出欠変更履歴', settings: '設定', paid: '出場費の受付', chat: 'チャット' };
 const ANS = { y: '参加', n: '不参加', m: '未定' };
 const ANS_R = { '参加': 'y', '不参加': 'n', '未定': 'm' };
 
@@ -152,7 +153,7 @@ const PUBLIC = { findName: 1, claim: 1 };
 function authed(q) { return adminOk(q) || (!!q.am && memberOk(q.am, q.ap)); }
 function doPost(e) {
   let q = {}; try { q = JSON.parse(e.postData.contents); } catch (x) { }
-  const lock = q.action === 'get' ? null : LockService.getScriptLock();
+  const lock = q.action === 'get' || q.action === 'chatget' ? null : LockService.getScriptLock();
   if (lock) lock.waitLock(20000);
   try {
     const fn = ACTIONS[q.action];
@@ -165,6 +166,7 @@ function doPost(e) {
       return out({ ok: false, error: 'login' });
     }
     const r = fn(q);
+    if (fn.light) return out({ ok: true, result: r });
     if (PUBLIC[q.action] && !authed(q) && !(q.action === 'claim' && (r === 'ok' || r === 'set'))) return out({ ok: true, data: null, result: r || null });
     const data = load(); if (fn.admin) { data.viewKey = viewKey(); data.pinDefault = String(setting('合言葉')) === '1234'; data.notify.addr = String(setting('通知先メール') || ''); }
     return out({ ok: true, data: data, result: r || null });
@@ -500,3 +502,36 @@ function setupOcr() {
   Drive.Files.remove ? Drive.Files.remove(id) : Drive.Files.trash(id);
   Logger.log('準備できました');
 }
+
+/* ---------- 当日の参加者チャット ---------- */
+// 見られるのは、その回に「参加」と答えた人・組み合わせに入っている人・幹事だけ
+function chatSh() { let sh = sheet('chat'); if (!sh) { sh = SpreadsheetApp.getActive().insertSheet(SHEET_NAMES.chat); sh.appendRow(SHEETS.chat); sh.getRange('E:E').setNumberFormat('@'); } return sh; }
+function chatCan(q) {
+  if (adminOk(q)) return true;
+  if (!q.am || !memberOk(q.am, q.ap)) return false;
+  const eid = String(q.eid || '');
+  return rows('rsvp').some(r => String(r[0]) === eid && String(r[1]) === String(q.am) && r[3] === '参加') || rows('pairing').some(r => String(r[0]) === eid && String(r[4]) === String(q.am));
+}
+function chatList(eid) {
+  const sh = chatSh(), n = sh.getLastRow(); if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 5).getValues().filter(r => String(r[0]) === String(eid)).slice(-200).map(r => ({ mid: String(r[1]), name: String(r[2]), text: String(r[3]), t: String(r[4]) }));
+}
+ACTIONS.chatget = function (q) { if (!chatCan(q)) throw new Error('この回に参加する人だけが見られます'); return chatList(q.eid); };
+ACTIONS.chatget.light = true;
+ACTIONS.chat = function (q) {
+  if (!chatCan(q)) throw new Error('この回に参加する人だけが書き込めます');
+  const text = String(q.text || '').trim().slice(0, 300); if (!text) throw new Error('メッセージを入れてください');
+  const me = q.am && memberOk(q.am, q.ap) ? String(q.am) : '';
+  chatSh().appendRow([String(q.eid), me || '幹事', me ? memberName(me) : '幹事', text, new Date().toISOString()]);
+  return chatList(q.eid);
+};
+ACTIONS.chat.light = true;
+// 自分の書き込み（幹事は誰のでも）を消す
+ACTIONS.chatdel = function (q) {
+  if (!chatCan(q)) throw new Error('消せません');
+  const admin = adminOk(q), sh = chatSh(), n = sh.getLastRow();
+  if (n >= 2) { const v = sh.getRange(2, 1, n - 1, 5).getValues();
+    for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === String(q.eid) && String(v[i][4]) === String(q.t) && (admin || String(v[i][1]) === String(q.am))) { sh.deleteRow(i + 2); break; } }
+  return chatList(q.eid);
+};
+ACTIONS.chatdel.light = true;
