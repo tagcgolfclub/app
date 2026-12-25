@@ -194,8 +194,16 @@ ACTIONS.claim = function (q) {
 function admin(f) { f.admin = true; return f; }
 
 // メンバーの出欠回答（合言葉不要）
+// 出欠の締切＝開催の14日前。締切の翌日からは幹事だけが変更できる
+function rsvpClosed(eid) {
+  const r = rows('events').find(x => x[0] === eid); if (!r) return false;
+  const d = new Date(ymd(r[1]) + 'T00:00:00+09:00'); d.setDate(d.getDate() - 13);
+  return Date.now() >= d.getTime();
+}
 ACTIONS.rsvp = function (q) {
   needMember(q);
+  const byAdmin = adminOk(q);
+  if (!byAdmin && rsvpClosed(q.eid)) throw new Error('出欠の締切を過ぎたため変更できません。幹事に連絡してください');
   const sh = sheet('rsvp'); const data = rows('rsvp');
   const i = data.findIndex(r => r[0] === q.eid && String(r[1]) === q.mid);
   const prev = i >= 0 ? ANS_R[data[i][3]] : null;
@@ -203,8 +211,8 @@ ACTIONS.rsvp = function (q) {
   const row = [q.eid, q.mid, memberName(q.mid), ANS[q.v], new Date()];
   if (i >= 0) sh.getRange(i + 2, 1, 1, 5).setValues([row]); else sh.appendRow(row);
   if (prev) {
-    sheet('log').appendRow([new Date(), q.mid, memberName(q.mid), q.eid, ANS[prev], ANS[q.v], '']);
-    notify(q.mid, q.eid, prev, q.v);
+    sheet('log').appendRow([new Date(), q.mid, memberName(q.mid), q.eid, ANS[prev], ANS[q.v], byAdmin ? '幹事が入力' : '']);
+    if (!byAdmin) notify(q.mid, q.eid, prev, q.v);
   }
 };
 ACTIONS.checkPin = admin(function () { });
