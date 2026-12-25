@@ -13,7 +13,7 @@
 
 const SHEETS = {
   members: ['ID', '氏名', 'HC', '備考', '60歳以上', '写真', '本人の暗証番号（変換済み）'],
-  events:  ['ID', '開催日', 'コース', '賞金（1位から順にカンマ区切り）', '年間プール', '中止', 'ポイント倍率', '過去の記録', '出場費（空欄＝基本）', 'その他の支出', '賞金を渡した人（ID）'],
+  events:  ['ID', '開催日', 'コース', '賞金（1位から順にカンマ区切り）', '年間プール', '中止', 'ポイント倍率', '過去の記録', '出場費（空欄＝基本）', 'その他の支出', '賞金を渡した人（ID）', 'ベスグロ賞金'],
   rsvp:    ['回ID', 'メンバーID', '氏名', '回答', '更新日時'],
   pairing: ['回ID', '組', 'OUT/IN', 'スタート', 'メンバーID', '氏名', 'HC'],
   results: ['回ID', '開催日', '順位', 'メンバーID', '氏名', 'グロス', 'HC', 'ネット', '後半', 'ポイント'],
@@ -100,7 +100,7 @@ function memberName(id) { const r = rows('members').find(x => x[0] === id); retu
 /* ---------- 読み込み ---------- */
 function ensureCols() {
   const fix = (k, col, label) => { const sh = sheet(k); if (sh && sh.getRange(1, col).getValue() === '') sh.getRange(1, col).setValue(label).setFontWeight('bold').setBackground('#e3efe6'); };
-  fix('members', 6, '写真'); fix('members', 7, SHEETS.members[6]); [4, 5, 6, 7, 8, 9, 10, 11].forEach(c => fix('events', c, SHEETS.events[c - 1]));
+  fix('members', 6, '写真'); fix('members', 7, SHEETS.members[6]); [4, 5, 6, 7, 8, 9, 10, 11, 12].forEach(c => fix('events', c, SHEETS.events[c - 1]));
 }
 function viewKey() {
   let k = String(setting('閲覧用の合言葉') || '');
@@ -118,9 +118,10 @@ function doGet(e) {
 function load() {
   try { seedCourses(); } catch (e) { }
   try { repairPrizes(); } catch (e) { }
+  try { seedPrizes(); } catch (e) { }
   try { fillPastWeather(); } catch (e) { }
   const members = rows('members').filter(r => r[0]).map(r => ({ id: String(r[0]), name: String(r[1]), hc: num(r[2]), note: String(r[3] || ''), senior: r[4] === true || r[4] === '○' || r[4] === 'はい', photo: String(r[5] || ''), hasPin: !!r[6] }));
-  const evs = rows('events').filter(r => r[0]).map(r => ({ id: String(r[0]), date: ymd(r[1]), course: String(r[2] || 'コース未定'), prizes: pzList(r[3]), pzBad: pzBroken(r[3]), pool: num(r[4]) || 0, cancel: r[5] === true || r[5] === '中止', mult: num(r[6]) > 1 ? num(r[6]) : undefined, hist: r[7] === true || r[7] === 'はい', fee: num(r[8]), other: num(r[9]) || 0, pzPaid: String(r[10] || '').split(',').filter(Boolean), rsvp: {}, pairing: null, results: null }));
+  const evs = rows('events').filter(r => r[0]).map(r => ({ id: String(r[0]), date: ymd(r[1]), course: String(r[2] || 'コース未定'), prizes: pzList(r[3]), pzBad: pzBroken(r[3]), pool: num(r[4]) || 0, cancel: r[5] === true || r[5] === '中止', mult: num(r[6]) > 1 ? num(r[6]) : undefined, hist: r[7] === true || r[7] === 'はい', fee: num(r[8]), other: num(r[9]) || 0, pzPaid: String(r[10] || '').split(',').filter(Boolean), bgPz: num(r[11]) || 0, rsvp: {}, pairing: null, results: null }));
   evs.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const first = num(setting('最初の回の番号')) || 1;
   evs.forEach((e, i) => { e.no = first + i; e.season = +e.date.slice(0, 4); });
@@ -358,6 +359,7 @@ ACTIONS.setPrizes = admin(function (q) {
   const sh = sheet('events'); const i = rows('events').findIndex(r => r[0] === q.eid); if (i < 0) throw new Error('回が見つかりません');
   sh.getRange(i + 2, 4).setNumberFormat('@');
   sh.getRange(i + 2, 4, 1, 2).setValues([[(q.prizes || []).map(v => Math.max(0, +v || 0)).join(','), Math.max(0, +q.pool || 0)]]);
+  if ('bg' in q) { ensureCols(); sh.getRange(i + 2, 12).setValue(Math.max(0, +q.bg || 0)); }
   if ('fee' in q) { ensureCols(); sh.getRange(i + 2, 9, 1, 2).setValues([[q.fee == null || q.fee === '' ? '' : Math.max(0, +q.fee || 0), Math.max(0, +q.other || 0)]]); }
 });
 ACTIONS.setPaid = admin(function (q) {
@@ -424,6 +426,28 @@ function fillPastWeather() {
 }
 // 天気の取得が動かないときに、エディタでこの関数を1回実行して外部への接続を許可する
 function setupWeather() { UrlFetchApp.fetch('https://archive-api.open-meteo.com/v1/archive?latitude=35.7&longitude=140.1&start_date=2025-01-01&end_date=2025-01-01&daily=weather_code'); fillPastWeather(); }
+// 過去の賞金（過去データの各月シートの右下の配分。2025年1月〜2026年1月）。賞金が空の回だけに1回入れる
+const PRIZE_SEED_VER = '2026-12-25';
+const PRIZE_SEED = {
+  '2025-01-27': [[15000, 5000, 3000], 2000], '2025-02-21': [[5000, 5000, 3000], 2000], '2025-03-17': [[20000, 10000, 5000], 2000],
+  '2025-04-11': [[20000, 10000, 5000, 3000, 2000], 3000], '2025-05-19': [[20000, 15000, 10000, 8000, 5000], 3000], '2025-06-13': [[15000, 10000, 5000], 2000],
+  '2025-07-14': [[20000, 15000, 10000, 8000, 5000], 3000], '2025-08-08': [[10000, 5000, 3000], 2000], '2025-09-08': [[20000, 10000, 5000], 3000],
+  '2025-10-06': [[20000, 10000, 8000, 3000, 3000], 3000], '2025-11-07': [[30000, 20000, 10000, 8000, 5000], 3000], '2025-12-08': [[30000, 20000, 10000, 8000, 7000], 3000],
+  '2026-01-23': [[20000, 10000, 7000, 5000, 3000], 3000, 6000]
+};
+function seedPrizes() {
+  if (setting('賞金の初期値') === PRIZE_SEED_VER) return;
+  ensureCols(); const sh = sheet('events');
+  const R = rows('events'); if (!R.some(r => PRIZE_SEED[ymd(r[1])])) return;
+  R.forEach((r, i) => {
+    const v = PRIZE_SEED[ymd(r[1])]; if (!v || r[5] === true || r[5] === '中止') return;
+    if (pzList(r[3]).length && !pzBroken(r[3])) return;
+    sh.getRange(i + 2, 4).setNumberFormat('@').setValue(v[0].join(','));
+    if (v[2] && !num(r[4])) sh.getRange(i + 2, 5).setValue(v[2]);
+    if (!num(r[11])) sh.getRange(i + 2, 12).setValue(v[1]);
+  });
+  setSetting('賞金の初期値', PRIZE_SEED_VER);
+}
 function annualPrizes() {
   const o = {}; rows('settings').forEach(r => { const m = String(r[0]).match(/^年間賞金(\d{4})$/); if (m) o[m[1]] = pzList(r[1]); }); return o;
 }
