@@ -600,7 +600,7 @@ function vResults(){
   ${S.admin?`<div class="row" style="margin-top:10px"><button class="btn s" data-act="entry" data-no="${e.no}">${e.results?'結果を修正':'結果を入力'}</button>${e.results?`<button class="btn s o" data-act="copyres" data-no="${e.no}">LINE用にコピー</button>`:''}</div>`:''}
   </div>
   ${rows.length?`<div class="card" style="padding:6px 8px"><table><thead><tr><th>順位</th><th>氏名</th><th>グロス</th><th>HC</th><th>ネット</th><th>P</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr class="${(r.pos>0&&r.pos<=3)?'top':''} ${r.id===S.me?'me':''}"><td><span class="rk ${(r.pos>0&&r.pos<=3)?'r'+r.pos:''}">${r.pos??'—'}</span></td><td>${nl(r.id)}${r.tie?' <span class="tag t-no">要確認</span>':''}${r.nq?' <span class="tag t-no">無資格</span>':''}${pz(e,r.pos)?`<small class="yen">${yen(pz(e,r.pos))}</small>`:''}</td><td>${r.gross??'—'}</td><td>${r.nq?'無':r.hc??'—'}</td><td><b>${r.net??'—'}</b></td><td class="pt">${r.p}</td></tr>`).join('')}
+  ${rows.map(r=>`<tr class="${(r.pos>0&&r.pos<=3)?'top':''} ${r.id===S.me?'me':''}"><td><span class="rk ${(r.pos>0&&r.pos<=3)?'r'+r.pos:''}">${r.pos??'—'}</span></td><td>${nl(r.id)}${r.tie?' <span class="tag t-no">要確認</span>':''}${r.nq?' <span class="tag t-no">無資格</span>':''}${pzOf(e,r)?`<small class="yen">${yen(pzOf(e,r))}</small>`:''}</td><td>${r.gross??'—'}</td><td>${r.nq?'無':r.hc??'—'}</td><td><b>${r.net??'—'}</b></td><td class="pt">${r.p}</td></tr>`).join('')}
   </tbody></table></div>
   ${prizeCard(e)}
   ${rows.some(r=>r.tie)?'<div class="warn">ネット・HCとも同じで、カウントバックの材料（後半スコア）が無い人がいます。結果入力で後半スコアを入れてください。</div>':''}
@@ -645,7 +645,7 @@ function boards(y){
   evs.forEach(e=>{const R=rank(e);const w=wxOf(e);if(w){const nt=R.filter(r=>r.net!=null),av=nt.length?nt.reduce((t,r)=>t+r.net,0)/nt.length:0;
       R.forEach(r=>{const o=g(r.id);o.wn++;if(rainy(w))o.wr++;if(sunny(w))o.ws++;if(r.net!=null&&nt.length>=4)(rainy(w)?o.rr:o.dr).push(r.net-av)})}
     const gr=R.filter(r=>r.gross>0);const low=gr.length?Math.min(...gr.map(r=>r.gross)):null;
-    R.forEach(r=>{const o=g(r.id);o.n++;o.p+=r.p;if(r.pos===1)o.w++;if((r.pos>0&&r.pos<=3))o.t3++;o.money+=pz(e,r.pos);if(r.gross>0){o.gs.push(r.gross);rounds.push({id:r.id,v:r.gross,e});if(r.gross===low)o.bg++}if(r.net!=null)o.ns.push(r.net)})});
+    R.forEach(r=>{const o=g(r.id);o.n++;o.p+=r.p;if(r.pos===1)o.w++;if((r.pos>0&&r.pos<=3))o.t3++;o.money+=pzOf(e,r);if(r.gross>0){o.gs.push(r.gross);rounds.push({id:r.id,v:r.gross,e});if(r.gross===low)o.bg++}if(r.net!=null)o.ns.push(r.net)})});
   (y?[y]:years()).forEach(yy=>annual(yy).forEach((r,i)=>{if(P[r.id])P[r.id].money+=apz(yy,i+1)}));
   // 連続出場
   const all=S.events.filter(e=>(e.results||e.cancel)&&parse(e.date)<=today()&&(!y||e.season===y)).sort((a,b)=>a.date<b.date?-1:1);
@@ -692,7 +692,7 @@ function vBoards(){
     ${L.length>20?`<button class="back" data-act="rkmore" data-k="${sel.k}">${rkOpen[sel.k]?'上位20人だけにする':`全員を見る（${L.length}人）`}</button>`:''}`:'<p class="note">まだありません</p>'}</div>
   <div class="seg">${B.map(b=>`<button data-act="rksel" data-k="${b.k}" aria-pressed="${b.k===sel.k}">${short(b.h)}</button>`).join('')}</div>`;
 }
-function savePz(e){api('setPrizes',{eid:e.id,prizes:e.prizes||[],pool:e.pool||0,fee:e.fee??null,other:e.other||0}).then(j=>j&&toast('保存しました'))}
+function savePz(e){api('setPrizes',{eid:e.id,prizes:e.prizes||[],pool:e.pool||0,fee:e.fee??null,other:e.other||0,bg:e.bgPz||0}).then(j=>j&&toast('保存しました'))}
 function saveFee(){api('setFee',{fee:S.fee}).then(j=>j&&toast('出場費を保存しました'))}
 function savePzPaid(e){api('setPzPaid',{eid:e.id,ids:e.pzPaid||[]})}
 function saveApaid(y){api('setApaid',{year:y,ids:S.apaid[y]||[]})}
@@ -718,11 +718,14 @@ function vRankYear(){
 }
 
 const pz=(e,pos)=>+(e.prizes||[])[pos-1]||0;
+// ベスグロ賞：その日いちばん少ないグロスの人（同じなら等分）
+const bgIds=e=>{const g=(e.results||[]).filter(r=>r.gross>0);if(!g.length)return[];const lo=Math.min(...g.map(r=>r.gross));return g.filter(r=>r.gross===lo).map(r=>r.id)};
+const pzOf=(e,r)=>{const b=+e.bgPz||0,ids=b?bgIds(e):[];return pz(e,r.pos)+(ids.includes(r.id)?Math.round(b/ids.length):0)};
 const apz=(y,pos)=>+((S.annual??={})[y]||[])[pos-1]||0;
 const pool=y=>season(y).reduce((t,e)=>t+(+e.pool||0),0);
 const feeOf=e=>e.fee!=null?+e.fee:e.season<=2024?2000:(+S.fee||3000);
 const paidSum=e=>Object.values(e.paid||{}).reduce((t,v)=>t+(+v||0),0);
-const money=e=>{const pd=Object.keys(e.paid||{}).length,n=pd||(e.results||[]).length,inc=e.cancel&&!pd?0:pd?paidSum(e):feeOf(e)*n,pz=(e.prizes||[]).reduce((t,v)=>t+(+v||0),0),oth=+e.other||0,pl=+e.pool||0;const set=!!(pz||oth||pl);return{n,pd,fee:feeOf(e),inc,pz,oth,pl,set,rest:set?inc-pz-oth-pl:0}};
+const money=e=>{const pd=Object.keys(e.paid||{}).length,n=pd||(e.results||[]).length,inc=e.cancel&&!pd?0:pd?paidSum(e):feeOf(e)*n,pz=(e.prizes||[]).reduce((t,v)=>t+(+v||0),0)+(+e.bgPz||0),oth=+e.other||0,pl=+e.pool||0;const set=!!(pz||oth||pl);return{n,pd,fee:feeOf(e),inc,pz,oth,pl,set,rest:set?inc-pz-oth-pl:0}};
 let mY=null;
 function vMoney(){
   const ys=years(),y=mY??S.season,E=season(y),M=E.map(e=>[e,money(e)]),tot=k=>M.reduce((t,[e,m])=>t+m[k],0);
@@ -743,15 +746,16 @@ function vMoney(){
   <p class="note" style="margin:6px 0 0">1人あたりの出場費です。回ごとに違うときは、その回の成績画面の「賞金とプール」で変えられます（2024年は2,000円で計算しています）。</p></div>
   <p class="note">表の回を押すと、その回の成績画面で賞金・プールを入力できます。集金は、当日の受付で受け取りを付けた回はその合計、付けていない回は「成績に入っている人数 × 出場費」で計算しています。</p>`;
 }
-const winners=e=>e.cancel||!e.results?[]:rank(e).filter(r=>r.pos&&pz(e,r.pos)>0).map(r=>({id:r.id,label:r.pos+'位',amt:pz(e,r.pos),paid:(e.pzPaid||[]).includes(r.id)}));
+const winners=e=>{if(e.cancel||!e.results)return[];const W=rank(e).filter(r=>r.pos&&pz(e,r.pos)>0).map(r=>({id:r.id,label:r.pos+'位',amt:pz(e,r.pos)}));const b=+e.bgPz||0,ids=b?bgIds(e):[];ids.forEach(id=>{const w=W.find(x=>x.id===id),a=Math.round(b/ids.length);if(w){w.label+='・ベスグロ';w.amt+=a}else W.push({id,label:'ベスグロ',amt:a})});return W.map(w=>({...w,paid:(e.pzPaid||[]).includes(w.id)}))};
 const awinners=y=>annual(y).slice(0,5).map((r,i)=>({id:r.id,label:(i+1)+'位',amt:apz(y,i+1),paid:(((S.apaid||{})[y])||[]).includes(r.id)})).filter(w=>w.amt>0);
 const unpaid=y=>season(y).flatMap(winners).concat(awinners(y)).filter(w=>!w.paid);
 const payList=(W,attrs)=>W.length?`<p style="margin:14px 0 2px;font-weight:700">賞金を渡したか</p>${W.map(w=>`<div class="ci"><span>${w.label} ${esc(nm(w.id))} <small class="note">${yen(w.amt)}</small></span><button class="cib ${w.paid?'on':''}" data-act="pzpaid" ${attrs} data-mid="${w.id}" aria-pressed="${w.paid}">${w.paid?'✓ 渡した':'まだ'}</button></div>`).join('')}`:'';
 function prizeCard(e){
   const P=e.prizes||[],sum=P.reduce((t,v)=>t+(+v||0),0);
-  if(!S.admin)return P.length||e.pool?`<div class="card"><h3>賞金</h3><div class="names">${P.map((v,i)=>v?`<span>${i+1}位 ${yen(v)}</span>`:'').join('')}${e.pool?`<span>年間プール ${yen(e.pool)}</span>`:''}</div></div>`:'';
+  if(!S.admin)return P.length||e.pool||e.bgPz?`<div class="card"><h3>賞金</h3><div class="names">${P.map((v,i)=>v?`<span>${i+1}位 ${yen(v)}</span>`:'').join('')}${e.bgPz?`<span>ベスグロ ${yen(e.bgPz)}</span>`:''}${e.pool?`<span>年間プール ${yen(e.pool)}</span>`:''}</div></div>`:'';
   return`<div class="card"><h3>賞金とプール（幹事）</h3>${e.pzBad?'<div class="warn">この回の賞金は、以前の保存の不具合で正しく残っていませんでした。お手数ですが、もう一度入れて保存してください。</div>':''}
   <div class="pzr">${P.map((v,i)=>`<label>${i+1}位<input type="number" inputmode="numeric" id="pz-${i}" data-no="${e.no}" value="${v||''}" placeholder="0"></label>`).join('')}
+  <label>ベスグロ賞<input type="number" inputmode="numeric" id="bg-in" data-no="${e.no}" value="${e.bgPz||''}" placeholder="0"></label>
   <label>その他の支出<input type="number" inputmode="numeric" id="oth-in" data-no="${e.no}" value="${e.other||''}" placeholder="0"></label>
   <label>年間プール<input type="number" inputmode="numeric" id="pool-in" data-no="${e.no}" value="${e.pool||''}" placeholder="0"></label>
   <label>出場費（1人）<input type="number" inputmode="numeric" id="fee-in" data-no="${e.no}" value="${e.fee??''}" placeholder="${feeOf({...e,fee:null})}"></label></div>
@@ -759,7 +763,7 @@ function prizeCard(e){
   ${(()=>{const m=money(e);return`<table class="sumt" style="margin-top:10px"><tbody><tr><td>集めた出場費（${m.pd?`受付で${m.n}人`:`${m.n}人 × ${yen(m.fee)}`}）</td><td class="pt">${yen(m.inc)}</td></tr><tr><td>賞金${m.oth?'・その他':''}</td><td class="pt">− ${yen(m.pz+m.oth)}</td></tr><tr><td>年間プール</td><td class="pt">− ${yen(m.pl)}</td></tr><tr><td><b>残り</b></td><td class="pt"><b style="${m.rest?'color:#b42318':''}">${yen(m.rest)}</b></td></tr></tbody></table>
   ${m.rest>0?`<button class="btn s o" style="margin-top:6px" data-act="poolfill" data-no="${e.no}">残りの ${yen(m.rest)} をプールに入れる</button>`:''}`})()}
   ${payList(winners(e),`data-no="${e.no}"`)}
-  <p class="note" style="margin:6px 0 0">その他の支出は、ベスグロ賞や飲み物代など、賞金以外に使った額です。出場費は空欄なら基本の額（お金の管理で設定）で計算します。</p></div>`;
+  <p class="note" style="margin:6px 0 0">ベスグロ賞はその日いちばん少ないグロスの人に付きます（同じスコアなら等分）。その他の支出は、飲み物代など賞金以外に使った額です。出場費は空欄なら基本の額（お金の管理で設定）で計算します。</p></div>`;
 }
 function annualCard(y){
   const A=(S.annual??={})[y]||[],pl=pool(y);
@@ -783,7 +787,7 @@ function stats(id,y){
   const g=hist.filter(h=>h.gross>0).map(h=>h.gross),n=hist.filter(h=>h.net!=null).map(h=>h.net);
   const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'—';
   const gh=hist.filter(h=>h.gross>0),best=gh.reduce((b,h)=>!b||h.gross<b.gross?h:b,null),worst=gh.reduce((b,h)=>!b||h.gross>b.gross?h:b,null);
-  let money=hist.reduce((t,h)=>t+pz(h.e,h.pos),0);
+  let money=hist.reduce((t,h)=>t+pzOf(h.e,h),0);
   (y?[y]:years()).forEach(yy=>{const i=annual(yy).findIndex(r=>r.id===id);if(i>=0)money+=apz(yy,i+1)});
   return{hist,n:hist.length,held,rate:held?Math.round(hist.length/held*100):0,avg:avg(g),navg:avg(n),best,worst,wins:hist.filter(h=>h.pos===1).length,top3:hist.filter(h=>(h.pos>0&&h.pos<=3)).length,pts:hist.reduce((t,h)=>t+h.p,0),money};
 }
@@ -1050,7 +1054,7 @@ document.addEventListener('change',ev2=>{
   else if(t.id==='ph-in'&&t.files.length){const m=mem(t.dataset.id);squarePhoto(t.files[0]).then(u=>{m.photo=u;render();return api('setPhoto',{mid:m.id,mpin:S.mpin,photo:u}).then(j=>j&&toast('写真を登録しました'))}).catch(()=>toast('この写真は読み込めませんでした'));t.value=''}
   else if(/^pz-/.test(t.id)){const e=ev(+t.dataset.no);e.prizes[+t.id.slice(3)]=Math.max(0,+t.value||0);api('setPrizes',{eid:e.id,prizes:e.prizes,pool:e.pool,fee:e.fee??null,other:e.other||0}).then(j=>j&&toast('賞金を保存しました'))}
   else if(t.id==='pool-in'){const e=ev(+t.dataset.no);e.pool=Math.max(0,+t.value||0);api('setPrizes',{eid:e.id,prizes:e.prizes||[],pool:e.pool,fee:e.fee??null,other:e.other||0}).then(j=>j&&toast('プール額を保存しました'))}
-  else if(t.id==='oth-in'||t.id==='fee-in'){const e=ev(+t.dataset.no);if(t.id==='oth-in')e.other=Math.max(0,+t.value||0);else e.fee=t.value===''?null:Math.max(0,+t.value||0);savePz(e);render()}
+  else if(t.id==='oth-in'||t.id==='fee-in'||t.id==='bg-in'){const e=ev(+t.dataset.no);if(t.id==='bg-in')e.bgPz=Math.max(0,+t.value||0);else if(t.id==='oth-in')e.other=Math.max(0,+t.value||0);else e.fee=t.value===''?null:Math.max(0,+t.value||0);savePz(e);render()}
   else if(t.id==='ci-add'&&t.value){const e=ev(+t.dataset.no);setPaid(e,t.value,feeOf(e));render()}
   else if(t.id==='fee-def'){S.fee=Math.max(0,+t.value||0);saveFee();render()}
   else if(/^apz-/.test(t.id)){const y=+t.dataset.y,A=(S.annual??={})[y]??=[];A[+t.id.slice(4)]=Math.max(0,+t.value||0);api('setAnnualPrize',{year:y,prizes:[...A].map(v=>v||0)}).then(j=>j&&toast('年間賞金を保存しました'))}
