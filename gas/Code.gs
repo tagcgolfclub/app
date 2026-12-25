@@ -108,7 +108,8 @@ function doGet(e) {
   try {
     ensureCols();
     if (String((e && e.parameter && e.parameter.k) || '') !== viewKey()) return out({ ok: false, error: 'key' });
-    return out({ ok: true, data: load() }); }
+    // 中身はログインした会員（または幹事）にだけ返す。読み込みは POST の get で行う
+    return out({ ok: false, error: 'login' }); }
   catch (err) { return out({ ok: false, error: String(err) }); }
 }
 function load() {
@@ -140,21 +141,30 @@ function load() {
 }
 
 /* ---------- 書き込み ---------- */
+// ログインなしで使えるのは、名前の確認と暗証番号の登録・照合だけ
+const PUBLIC = { findName: 1, claim: 1 };
+function authed(q) { return adminOk(q) || (!!q.am && memberOk(q.am, q.ap)); }
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  let q = {}; try { q = JSON.parse(e.postData.contents); } catch (x) { }
+  const lock = q.action === 'get' ? null : LockService.getScriptLock();
+  if (lock) lock.waitLock(20000);
   try {
-    const q = JSON.parse(e.postData.contents);
     const fn = ACTIONS[q.action];
     if (!fn) throw new Error('不明な操作です');
     if (String(q.k || '') !== viewKey()) return out({ ok: false, error: 'key' });
+    ensureCols();
     if (fn.admin) { tooMany('admin'); if (String(q.pin) !== String(setting('合言葉'))) { failed('admin'); return out({ ok: false, error: 'pin' }); } }
+    else if (!PUBLIC[q.action] && !authed(q)) {
+      if (q.am) { tooMany('m:' + q.am); failed('m:' + q.am); }
+      return out({ ok: false, error: 'login' });
+    }
     const r = fn(q);
+    if (PUBLIC[q.action] && !authed(q) && !(q.action === 'claim' && (r === 'ok' || r === 'set'))) return out({ ok: true, data: null, result: r || null });
     const data = load(); if (fn.admin) { data.viewKey = viewKey(); data.pinDefault = String(setting('合言葉')) === '1234'; data.notify.addr = String(setting('通知先メール') || ''); }
     return out({ ok: true, data: data, result: r || null });
   } catch (err) {
     return out({ ok: false, error: String(err && err.message || err) });
-  } finally { lock.releaseLock(); }
+  } finally { if (lock) lock.releaseLock(); }
 }
 
 const ACTIONS = {};
@@ -198,6 +208,14 @@ ACTIONS.rsvp = function (q) {
   }
 };
 ACTIONS.checkPin = admin(function () { });
+ACTIONS.get = function () { };
+// フルネームで会員を探す（空白・全角半角の違いは無視）
+function nkey(t) { return String(t || '').normalize('NFKC').replace(/[\s　・.]/g, '').toLowerCase(); }
+ACTIONS.findName = function (q) {
+  const k = nkey(q.name); if (!k) return null;
+  const L = rows('members').filter(r => r[0] && nkey(r[1]) === k);
+  return L.length === 1 ? { id: String(L[0][0]), name: String(L[0][1]), hasPin: !!L[0][6] } : null;
+};
 ACTIONS.resetMemberPin = admin(function (q) { const i = memberRow(q.mid); if (i >= 0) sheet('members').getRange(i + 2, 7).setValue(''); });
 ACTIONS.setViewKey = admin(function (q) { if (String(q.newKey).length < 4) throw new Error('4文字以上にしてください'); setSetting('閲覧用の合言葉', String(q.newKey)); });
 ACTIONS.setPin = admin(function (q) { if (String(q.newPin).length < 4) throw new Error('合言葉は4文字以上にしてください'); setSetting('合言葉', String(q.newPin)); });

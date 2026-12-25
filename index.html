@@ -201,7 +201,8 @@ const API='https://script.google.com/macros/s/AKfycbyHuhqAdxZ8g6g2D254QeSVwqTViB
 const PK='tagc-prefs-v1';
 let K='';try{K=localStorage.getItem('tagc-key')||''}catch(e){}
 {const qk=new URLSearchParams(location.search).get('k');if(qk){K=qk;try{localStorage.setItem('tagc-key',K)}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}}
-const getURL=()=>API+'?k='+encodeURIComponent(K);
+const EMPTY={members:[],events:[],log:[],annual:{},apaid:{},courses:{},notices:[],fee:3000,notify:{}};
+async function getData(){const kp=S?{me:S.me,mpin:S.mpin,pin:S.pin}:{me:P.me,mpin:P.mpin||'',pin:P.pin||''};const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'get',k:K,pin:kp.pin,am:kp.me,ap:kp.mpin})});return r.json()}
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -212,7 +213,7 @@ function save(){if(!S)return;try{localStorage.setItem(PK,JSON.stringify({me:S.me
 function apply(d){
   const keep=S?{me:S.me,mpin:S.mpin,admin:S.admin,pin:S.pin}:{me:P.me,mpin:P.mpin||'',admin:!!P.admin,pin:P.pin||''};
   const pa=S?.notify?.addr;S={viewKey:S?.viewKey,pinDefault:S?.pinDefault,...d,...keep};if(!d.viewKey&&pa&&S.notify)S.notify.addr=pa;S.unlocked=!!S.pin;if(!S.unlocked)S.admin=false;
-  if(!S.members.some(m=>m.id===S.me))S.me=null;
+  if(S.members.length&&!S.members.some(m=>m.id===S.me))S.me=null;
   S.season=(nextEv()?.season)??today().getFullYear();
   S.notify??={};S.log??=[];
 }
@@ -221,7 +222,7 @@ function busy(on){busyN+=on?1:-1;document.body.classList.toggle('busy',busyN>0);
 async function load(){
   if(API.startsWith('__')){$('#app').innerHTML='<p style="padding:20px 0">データの保存先（Apps ScriptのURL）がまだ設定されていません。</p>';return}
   busy(true);
-  try{const r=await fetch(getURL());const j=await r.json();if(!j.ok&&j.error==='key'){keyScreen();return}if(!j.ok)throw new Error(j.error);apply(j.data);route();if(S.pin)api('checkPin').then(x=>{if(x)route()})}
+  try{const j=await getData();if(!j.ok&&j.error==='key'){keyScreen();return}if(!j.ok&&j.error==='login'){apply(EMPTY);if(S.me){S.mpin='';save()}route();return}if(!j.ok)throw new Error(j.error);apply(j.data);route();if(S.pin)api('checkPin').then(x=>{if(x)route()})}
   catch(e){$('#app').innerHTML=`<div class="card" style="margin-top:20px"><h3>読み込めませんでした</h3><p class="note">電波の良い所で、もう一度お試しください。</p><button class="btn" onclick="location.reload()">再読み込み</button></div>`}
   finally{busy(false)}
 }
@@ -234,15 +235,15 @@ function keyScreen(){
 async function api(action,body={}){
   busy(true);
   try{
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pin:S.pin,k:K,...body})});
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pin:S.pin,k:K,am:S.me||'',ap:S.mpin||'',...body})});
     const j=await r.json();
     if(!j.ok){apiErr=j.error||"";
       if(j.error==='pin'){S.pin='';S.unlocked=false;S.admin=false;save();toast('合言葉が違うか、変更されています')}
-      else toast(j.error||'保存できませんでした');
-      if(j.error==='key'){keyScreen();return null}try{const g=await(await fetch(getURL())).json();if(g.ok)apply(g.data)}catch(e){}
+      else if(j.error==='login')toast('もう一度ログインしてください');else toast(j.error||'保存できませんでした');
+      if(j.error==='key'){keyScreen();return null}if(j.error==='login'){S.mpin='';save();render();return null}try{const g=await getData();if(g.ok)apply(g.data)}catch(e){}
       render();return null;
     }
-    apply(j.data);render();return j;
+    if(j.data)apply(j.data);render();return j;
   }catch(e){apiErr='通信エラー: '+e.message;toast('通信できませんでした。もう一度お試しください');return null}
   finally{busy(false)}
 }
@@ -300,8 +301,14 @@ function hdMe(){const h=$('#hd-me');if(!h)return;const lab=meOk()?`${esc(nm(S.me
   const adm=S.admin?`<button type="button" data-act="hmem">メンバー表示に戻る</button>`:`<button type="button" data-act="hadm">幹事メニュー</button>`;
   h.innerHTML=`<button type="button" class="${meOk()?'in':''}" data-act="hmenu" aria-haspopup="true" aria-expanded="${!!hdOpen}">${S.admin?'<span class="hadm">幹事</span>':''}${lab} ▾</button>${hdOpen?`<div class="hmenu" role="menu">${meOk()?`<small>ログイン中</small><a href="#member-${S.me}" data-act="hclose">自分のページ</a>`:`<button type="button" data-act="who">ログインする</button>`}${adm}${meOk()?'<button type="button" data-act="logout">ログアウト</button>':''}</div>`:''}`}
 let hdOpen=false;
+function vLogin(){return`<div class="card" style="margin-top:20px;text-align:center"><h3 style="font-size:20px">TAGC会 メンバー専用</h3>
+  <p class="note" style="margin:0 0 14px">予定・組み合わせ・成績は、ログインした会員だけが見られます。<br>初めての人は、フルネームを入れて、自分で決めた4桁の暗証番号を登録してください。</p>
+  <button type="button" class="btn" data-act="who" style="width:100%">ログインする</button>
+  <p class="note" style="margin:14px 0 0">暗証番号を忘れたときは、幹事に連絡してください。</p>
+  <button type="button" class="back" data-act="hadm" style="margin-top:10px">幹事の方はこちら</button></div>`}
 function render(){
   hdMe();
+  if(!meOk()&&!S.unlocked){$('#nav').innerHTML='';$('#app').innerHTML=vLogin();return}
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
   const cur=view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
@@ -833,12 +840,13 @@ async function squarePhoto(f){
 async function verifyMember(id,pin){const j=await api('claim',{mid:id,mpin:pin});return j?j.result:'err'}
 async function resetMemberPin(m){const j=await api('resetMemberPin',{mid:m.id});return!!j}
 const nkey=t=>String(t||'').normalize('NFKC').replace(/[\s　・.]/g,'').toLowerCase();
-function whoMsg(){const m=mem($('#who-sel').value);$('#who-err').hidden=true;$('#who-pin').hidden=false;$('#who-go').textContent='ログイン';$('#who-s1').hidden=true;$('#who-msg').textContent=hasPin(m)?`${m.name}さんの暗証番号を入れてください。`:`${m.name}さんは初めてです。自分で決めた4桁の暗証番号を入れてください。次からほかの端末で使うときの本人確認になるので、忘れないでください。`}
+let whoM=null;
+function whoMsg(){const m=whoM;$('#who-err').hidden=true;$('#who-pin').hidden=false;$('#who-go').textContent='ログイン';$('#who-s1').hidden=true;$('#who-msg').textContent=hasPin(m)?`${m.name}さんの暗証番号を入れてください。`:`${m.name}さんは初めてです。自分で決めた4桁の暗証番号を入れてください。次からほかの端末で使うときの本人確認になるので、忘れないでください。`}
 function openWho(){
   $('#who-sel').value='';$('#who-name').value='';$('#who-pin').value='';$('#who-pin').hidden=true;$('#who-s1').hidden=false;$('#who-err').hidden=true;$('#who-go').textContent='次へ';
   $('#who-msg').textContent='登録されているお名前を、フルネームで入れてください。';$('#whod').hidden=false;$('#who-name').focus();
 }
-function whoFind(){const q=nkey($('#who-name').value);if(!q)return null;const L=S.members.filter(m=>nkey(m.name)===q);return L.length===1?L[0]:null}
+async function whoFind(){const q=$('#who-name').value.trim();if(!q)return null;const j=await api('findName',{name:q});return j?j.result:null}
 let imp=null;
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id!=='imp-file'||!t.files[0])return;t.files[0].text().then(x=>{let d;try{d=JSON.parse(x)}catch(e){}
   if(!d||d.format!=='tagc-history-v1'){toast('取り込み用のファイルではありません');return}
@@ -1012,7 +1020,7 @@ async function readSheet(f){
 }
 document.addEventListener('change',ev2=>{
   const t=ev2.target;
-  if(t.id==='who-sel'){whoMsg()}
+  if(t.id==='who-sel'){}
   else if(/^nt-/.test(t.id)){S.notify={line:$('#nt-line').checked,mail:$('#nt-mail').checked,addr:$('#nt-addr').value.trim()};api('setNotify',S.notify).then(j=>j&&toast('通知先を保存しました'))}
   else if(t.id==='ph-in'&&t.files.length){const m=mem(t.dataset.id);squarePhoto(t.files[0]).then(u=>{m.photo=u;render();return api('setPhoto',{mid:m.id,mpin:S.mpin,photo:u}).then(j=>j&&toast('写真を登録しました'))}).catch(()=>toast('この写真は読み込めませんでした'));t.value=''}
   else if(/^pz-/.test(t.id)){const e=ev(+t.dataset.no);e.prizes[+t.id.slice(3)]=Math.max(0,+t.value||0);api('setPrizes',{eid:e.id,prizes:e.prizes,pool:e.pool,fee:e.fee??null,other:e.other||0}).then(j=>j&&toast('賞金を保存しました'))}
@@ -1042,7 +1050,7 @@ const enter=()=>{S.admin=true;render();toast(S.pinDefault?'幹事の合言葉が
 $('#m-adm').onclick=()=>{if(S.admin)return;if(S.unlocked)return enter();$('#pin-err').hidden=true;$('#pin-in').value='';$('#pin').hidden=false;$('#pin-in').focus()};
 $('#who-x').onclick=()=>{$('#whod').hidden=true};
 $('#whof').onsubmit=async ev4=>{ev4.preventDefault();
-  if(!$('#who-sel').value){const m=whoFind();if(!m){$('#who-err').textContent='そのお名前は登録されていません。漢字とフルネームを確かめてください。わからないときは幹事に連絡してください。';$('#who-err').hidden=false;$('#who-name').select();return}
+  if(!$('#who-sel').value){const m=await whoFind();whoM=m;if(!m){$('#who-err').textContent='そのお名前は登録されていません。漢字とフルネームを確かめてください。わからないときは幹事に連絡してください。';$('#who-err').hidden=false;$('#who-name').select();return}
     $('#who-sel').value=m.id;whoMsg();$('#who-pin').focus();return}
   const id=$('#who-sel').value,pin=$('#who-pin').value.trim();
   if(!/^\d{4,8}$/.test(pin)){$('#who-err').textContent='4桁の数字を入れてください';$('#who-err').hidden=false;return}
