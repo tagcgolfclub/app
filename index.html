@@ -461,10 +461,12 @@ function vSchedule(){
   ${homePair(n)}
   ${vYear(y)}`;
 }
+let showPast=false;
 function vYear(y){
+  const all=season(y),past=all.filter(e=>parse(e.date)<today()),hide=past.length&&!showPast,list=hide?all.filter(e=>!past.includes(e)):all;
   return`<h2>${y}年 年間予定</h2>
   <div class="seg">${years().map(s=>`<button data-act="year" data-y="${s}" aria-pressed="${s===y}">${s}年（${range(s)}）</button>`).join('')}</div>
-  <div class="card" style="padding:4px 12px"><ul class="list">${season(y).map(e=>{
+  <div class="card" style="padding:4px 12px">${past.length?`<button class="back" data-act="showpast" style="display:block;width:100%;text-align:center">${showPast?'終わった回を隠す':`終わった回を見る（${past.length}回）`}</button>`:''}<ul class="list">${list.map(e=>{
     const d=parse(e.date),mine=e.rsvp[S.me];
     const st=e.cancel?'<span class="tag t-no">中止</span>':e.results?'<span class="tag t-done">結果あり</span>':e.pairing?'<span class="tag t-open">組合せ発表</span>':parse(e.date)>=today()?(mine==='y'?'<span class="tag t-me">参加</span>':mine==='n'?'<span class="tag t-no">不参加</span>':'<span class="tag t-open">出欠受付</span>'):'';
     return`<li class="ev" data-go="event-${e.no}"><div class="m">${d.getMonth()+1}<small>月</small></div><div><b>第${e.no}回 ${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})</b><span>${esc(e.course)}</span></div>${st}</li>`}).join('')}</ul></div>
@@ -1205,6 +1207,7 @@ document.addEventListener('click',ev2=>{
   else if(a==='chatqsave'||a==='chatqreset'){const L=a==='chatqreset'?[]:($('#cq-text')?.value||'').split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,12);saveChatQ(L).then(ok=>{if(ok){S.chatQ=L;render();toast(a==='chatqreset'?'定型文を最初の文に戻しました':'定型文を保存しました')}})}
   else if(a==='chatq'){chatSend(b.dataset.eid,b.dataset.t,null)}
   else if(a==='chatdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='消す？';return}chatApi('chatdel',{eid:b.dataset.eid,t:b.dataset.t}).then(L=>{if(L){CHAT[b.dataset.eid]=L;chatDraw(b.dataset.eid)}})}
+  else if(a==='showpast'){showPast=!showPast;render()}
   else if(a==='helptab'){helpTab=b.dataset.v;render()}
   else if(a==='logout'){hdOpen=false;S.me=null;S.mpin='';rsvpEdit=null;save();render();toast('ログアウトしました')}
   else if(a==='resetmp'){const m=mem(b.dataset.id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当にリセット';return}resetMemberPin(m).then(ok=>{if(ok){toast(`${m.name}さんの暗証番号をリセットしました`);render()}})}
