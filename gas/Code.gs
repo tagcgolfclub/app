@@ -144,7 +144,7 @@ function load() {
   const log = rows('log').map(r => ({ t: new Date(r[0]).getTime(), id: String(r[1]), eid: String(r[3]), from: ANS_R[r[4]], to: ANS_R[r[5]], seen: r[6] === true || r[6] === '済' }))
     .filter(x => x.from && x.to).sort((a, b) => b.t - a.t).slice(0, 200);
   log.forEach(x => { const e = byId[x.eid]; x.no = e ? e.no : null; });
-  return { members, events: evs, log, annual: annualPrizes(), apaid: annualPaid(), courses: jsonSetting('コース情報', {}), wx: jsonSetting('過去の天気', {}), notices: jsonSetting('お知らせ', []), chatQ: jsonSetting('チャットの定型文', []), fee: num(setting('出場費')) || 3000, notify: { line: setting('LINE通知') === 'する', mail: setting('メール通知') === 'する', addr: '' } };
+  return { members, events: evs, log, annual: annualPrizes(), apaid: annualPaid(), courses: jsonSetting('コース情報', {}), wx: jsonSetting('過去の天気', {}), notices: jsonSetting('お知らせ', []), chatQ: jsonSetting('チャットの定型文', []), pairMode: String(setting('組み方') || 'hc'), pairReq: jsonSetting('同じ組の希望', {}), fee: num(setting('出場費')) || 3000, notify: { line: setting('LINE通知') === 'する', mail: setting('メール通知') === 'する', addr: '' } };
 }
 
 /* ---------- 書き込み ---------- */
@@ -539,4 +539,15 @@ ACTIONS.chatdel.light = true;
 ACTIONS.setChatQ = admin(function (q) {
   const L = (Array.isArray(q.list) ? q.list : []).map(x => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 12);
   setSetting('チャットの定型文', JSON.stringify(L));
+});
+
+// 組み合わせの自動作成の設定：組み方（全回）と、同じ組にしたい人（回ごと）
+ACTIONS.setPairPref = admin(function (q) {
+  if (q.mode === 'mix' || q.mode === 'hc') setSetting('組み方', q.mode);
+  if (q.eid) {
+    const all = jsonSetting('同じ組の希望', {});
+    const L = (Array.isArray(q.req) ? q.req : []).filter(x => Array.isArray(x) && x.length === 2).map(x => [String(x[0]), String(x[1])]).slice(0, 30);
+    if (L.length) all[String(q.eid)] = L; else delete all[String(q.eid)];
+    setSetting('同じ組の希望', JSON.stringify(all));
+  }
 });
