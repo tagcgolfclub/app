@@ -291,7 +291,7 @@ let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,sh
 function route(){
   const h=location.hash.slice(1);
   const ci=h.match(/^checkin-(\d+)$/),m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
-  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
+  if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(h==='money'&&S.admin){view='money';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
   if(view==='admin'&&!S.admin)view='schedule';
   draft=null;pdraft=null;render();scrollTo(0,0);
 }
@@ -299,7 +299,7 @@ function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function toast(t,kind){const e=$('#toast');e.textContent=t;e.classList.toggle('err',kind==='err'||(kind==null&&/できません|違い|違う|失敗|ください|見つかりません|エラー|足りません|変更されています/.test(t)));e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),e.classList.contains('err')?3500:2200)}
 
 function hdMe(){const h=$('#hd-me');if(!h)return;const lab=meOk()?`${esc(nm(S.me))}さん`:'ログイン';
-  const adm=S.admin?`<button type="button" data-act="hmem">メンバー表示に戻る</button>`:`<button type="button" data-act="hadm">幹事メニュー</button>`;
+  const adm=S.admin?`<a href="#money" data-act="hclose">お金の管理</a><a href="#hcan" data-act="hclose">ハンデの分析</a><button type="button" data-act="hmem">メンバー表示に戻る</button>`:`<button type="button" data-act="hadm">幹事メニュー</button>`;
   h.innerHTML=`<button type="button" class="${meOk()?'in':''}" data-act="hmenu" aria-haspopup="true" aria-expanded="${!!hdOpen}">${S.admin?'<span class="hadm">幹事</span>':''}${lab} ▾</button>${hdOpen?`<div class="hmenu" role="menu">${meOk()?`<small>ログイン中</small><a href="#member-${S.me}" data-act="hclose">自分のページ</a>`:`<button type="button" data-act="who">ログインする</button>`}${adm}${meOk()?'<button type="button" data-act="logout">ログアウト</button>':''}</div>`:''}`}
 let hdOpen=false;
 function vLogin(){return`<div class="card" style="margin-top:20px;text-align:center"><h3 style="font-size:20px">TAGC会 メンバー専用</h3>
@@ -311,9 +311,9 @@ function render(){
   hdMe();
   if(!meOk()&&!S.unlocked){$('#nav').innerHTML='';$('#app').innerHTML=vLogin();return}
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
-  const cur=view==='hcan'?'admin':view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
+  const cur=view==='hcan'||view==='money'?'admin':view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
-  $('#app').innerHTML=({schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
+  $('#app').innerHTML=({schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
   if(view==='member')drawChart();
   fillWx();
@@ -586,7 +586,7 @@ function autoPair(e){
   e.pairing=groups.map((g,i)=>({side:i<half?'OUT':'IN',time:times[i<half?i:i-half],ids:g}));
 }
 
-function resTabs(){return`<div class="seg">${[['month','月間'],['year','年間ポイント'],['boards','いろいろランキング'],...(S.admin?[['money','お金']]:[])].map(([k,l])=>`<button data-act="rktab" data-k="${k}" aria-pressed="${rkTab===k}">${l}</button>`).join('')}</div>`}
+function resTabs(){return`<div class="seg">${[['month','月間'],['year','年間ポイント'],['boards','いろいろランキング']].map(([k,l])=>`<button data-act="rktab" data-k="${k}" aria-pressed="${rkTab===k}">${l}</button>`).join('')}</div>`}
 function vResults(){
   if(rkTab!=='month'&&!draft)return vRanking();
   const list=S.events.filter(e=>!e.cancel&&(e.results||(S.admin&&(e.pairing||parse(e.date)<=today()))));
@@ -746,13 +746,13 @@ function vMoney(){
   <p class="note" style="margin:6px 0 0">1人あたりの出場費です。回ごとに違うときは、その回の成績画面の「賞金とプール」で変えられます（2024年は2,000円で計算しています）。</p></div>
   <p class="note">表の回を押すと、その回の成績画面で賞金・プールを入力できます。集金は、当日の受付で受け取りを付けた回はその合計、付けていない回は「成績に入っている人数 × 出場費」で計算しています。</p>`;
 }
-const winners=e=>{if(e.cancel||!e.results)return[];const W=rank(e).filter(r=>r.pos&&pz(e,r.pos)>0).map(r=>({id:r.id,label:r.pos+'位',amt:pz(e,r.pos)}));const b=+e.bgPz||0,ids=b?bgIds(e):[];ids.forEach(id=>{const w=W.find(x=>x.id===id),a=Math.round(b/ids.length);if(w){w.label+='・ベスグロ';w.amt+=a}else W.push({id,label:'ベスグロ',amt:a})});return W.map(w=>({...w,paid:(e.pzPaid||[]).includes(w.id)}))};
+const winners=e=>{if(e.cancel||!e.results)return[];const W=rank(e).filter(r=>r.pos&&pz(e,r.pos)>0).map(r=>({id:r.id,label:r.pos+'位',amt:pz(e,r.pos)}));const b=+e.bgPz||0,ids=b?bgIds(e):[];ids.forEach(id=>{const w=W.find(x=>x.id===id),a=Math.round(b/ids.length);if(w){w.label+='・ベスグロ';w.amt+=a}else W.push({id,label:'ベスグロ',amt:a})});return W.map(w=>({...w,paid:!!e.hist||(e.pzPaid||[]).includes(w.id)}))};
 const awinners=y=>annual(y).slice(0,5).map((r,i)=>({id:r.id,label:(i+1)+'位',amt:apz(y,i+1),paid:(((S.apaid||{})[y])||[]).includes(r.id)})).filter(w=>w.amt>0);
-const unpaid=y=>season(y).flatMap(winners).concat(awinners(y)).filter(w=>!w.paid);
+const unpaid=y=>season(y).flatMap(winners).concat(y<2026?[]:awinners(y)).filter(w=>!w.paid);
 const payList=(W,attrs)=>W.length?`<p style="margin:14px 0 2px;font-weight:700">賞金を渡したか</p>${W.map(w=>`<div class="ci"><span>${w.label} ${esc(nm(w.id))} <small class="note">${yen(w.amt)}</small></span><button class="cib ${w.paid?'on':''}" data-act="pzpaid" ${attrs} data-mid="${w.id}" aria-pressed="${w.paid}">${w.paid?'✓ 渡した':'まだ'}</button></div>`).join('')}`:'';
 function prizeCard(e){
   const P=e.prizes||[],sum=P.reduce((t,v)=>t+(+v||0),0);
-  if(!S.admin)return P.length||e.pool||e.bgPz?`<div class="card"><h3>賞金</h3><div class="names">${P.map((v,i)=>v?`<span>${i+1}位 ${yen(v)}</span>`:'').join('')}${e.bgPz?`<span>ベスグロ ${yen(e.bgPz)}</span>`:''}${e.pool?`<span>年間プール ${yen(e.pool)}</span>`:''}</div></div>`:'';
+  if(!S.admin)return'';
   return`<div class="card"><h3>賞金とプール（幹事）</h3>${e.pzBad?'<div class="warn">この回の賞金は、以前の保存の不具合で正しく残っていませんでした。お手数ですが、もう一度入れて保存してください。</div>':''}
   <div class="pzr">${P.map((v,i)=>`<label>${i+1}位<input type="number" inputmode="numeric" id="pz-${i}" data-no="${e.no}" value="${v||''}" placeholder="0"></label>`).join('')}
   <label>ベスグロ賞<input type="number" inputmode="numeric" id="bg-in" data-no="${e.no}" value="${e.bgPz||''}" placeholder="0"></label>
@@ -925,6 +925,7 @@ function vAdmin(){
   <div class="card"><h3>過去の記録の取り込み</h3>
   <p class="note" style="margin:0 0 8px">取り込み用のファイル（tagc-history.json）を選ぶと、名簿・予定・組み合わせ・成績がまとめて入ります。同じファイルを2回入れても重複しません。</p>
   ${imp?`<p style="margin:0 0 8px">${esc(imp.summary)}</p><div class="row"><button class="btn s" data-act="impgo">取り込む</button><button class="btn s o" data-act="impno">やめる</button></div>`:`<label class="btn s o" for="imp-file" style="display:inline-flex;align-items:center">ファイルを選ぶ</label><input type="file" id="imp-file" accept=".json,application/json" hidden>`}</div>
+  <div class="card"><h3>お金の管理</h3><p class="note" style="margin:-4px 0 8px">出場費・賞金・年間プールの収支と、賞金を渡したかの確認です。</p><button class="btn s" data-go="money">お金の管理を開く</button></div>
   <div class="card"><h3>ハンデの分析</h3><p class="note" style="margin:-4px 0 8px">ハンデの層ごとの入賞率や、メンバーごとのハンデの目安を過去の成績から出します。</p><button class="btn s" data-go="hcan">分析を開く</button></div>
   ${crsCard()}
   <div class="card"><h3>新しいメンバーを追加</h3>
