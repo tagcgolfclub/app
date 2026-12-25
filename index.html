@@ -448,9 +448,9 @@ function fillWx(){fillWxs();document.querySelectorAll('[data-wx]').forEach(async
   const d=j.daily,[ic,lb]=WXC(d.weather_code[0]),H=j.hourly,hs=[7,9,11,13,15].map(h=>H.time.findIndex(t=>t.endsWith(String(h).padStart(2,'0')+':00'))).filter(i=>i>=0);
   el.innerHTML=`<div class="wx"><span class="wi">${ic}</span><div><b>${lb}</b>　${Math.round(d.temperature_2m_max[0])}℃ / ${Math.round(d.temperature_2m_min[0])}℃<br><small>降水確率 ${d.precipitation_probability_max[0]??'—'}% ・ 風 最大${Math.round(d.wind_speed_10m_max[0])}m/s</small></div></div>
   <div class="wxh">${hs.map(i=>`<div><small>${+H.time[i].slice(11,13)}時</small><span>${WXC(H.weather_code[i])[0]}</span><small>${Math.round(H.temperature_2m[i])}℃ ${H.precipitation_probability[i]??''}%</small></div>`).join('')}</div>`})}
-const routeOf=e=>{const c=crs(e);return`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.lat?`${c.lat},${c.lon}`:(c.addr||e.course))}`};
+const routeOf=e=>{const c=crs(e);return`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(/[ぁ-ん一-龥]/.test(c.addr||'')?c.addr:c.lat?`${c.lat},${c.lon}`:(c.addr||e.course))}`};
 function infoCard(e,edit){
-  const c=crs(e),d=Math.round((parse(e.date)-today())/864e5),dest=c.lat?`${c.lat},${c.lon}`:(c.addr||e.course);
+  const c=crs(e),d=Math.round((parse(e.date)-today())/864e5),dest=/[ぁ-ん一-龥]/.test(c.addr||'')?c.addr:c.lat?`${c.lat},${c.lon}`:(c.addr||e.course);
   const route=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
   const url=/^https:\/\//.test(c.url||'')?c.url:'';
   return`<div class="card"><h3>${esc(e.course)}</h3>
