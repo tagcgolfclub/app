@@ -23,6 +23,7 @@ header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
 .logo{font-weight:900;font-size:22px;letter-spacing:.02em;flex:1 0 auto;white-space:nowrap}
 .hme{min-width:0;flex:0 1 auto}
 .logo small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.dlm{color:#667}.hero .dlm{color:rgba(255,255,255,.9)}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink,#111);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -324,11 +325,15 @@ function meSelect(){
   return meOk()?''
   :`<div class="who"><button type="button" class="btn s" data-act="who" style="flex:1">ログインする（初めての人も）</button></div>`;
 }
+const ddl=e=>{const d=parse(e.date);d.setDate(d.getDate()-14);return d};
+const closed=e=>{const d=ddl(e);d.setDate(d.getDate()+1);return today()>=d};
 function rsvpBtns(e){
   const v=e.rsvp[S.me];
+  if(closed(e)&&!S.admin){const d=ddl(e);return`<div class="ans"><span>あなたの回答</span><b class="a-${v||'u'}">${v?RL[v]:'未回答'}</b></div><p class="dlm" style="margin:8px 0 0;font-size:14px">出欠の締切（${d.getMonth()+1}/${d.getDate()}）を過ぎました。変更したいときは幹事に連絡してください。</p>`}
   if(v&&rsvpEdit!==e.no)return`<div class="ans"><span>あなたの回答</span><b class="a-${v}">${RL[v]}</b><button class="btn s o" data-act="rsvpedit" data-no="${e.no}">修正する</button></div>`;
   return`<div class="rsvp">${[['y','参加'],['n','不参加'],['m','未定']].map(([k,l])=>`<button data-act="rsvp" data-no="${e.no}" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>${v?`<div class="row" style="justify-content:space-between;margin-top:8px;font-size:14px"><span>変更すると幹事にお知らせが届きます</span><button class="btn s o" data-act="rsvpcancel">やめる</button></div>`:''}`;
 }
+async function setRsvpAdm(e,mid,v){const j=await api('rsvp',{eid:e.id,mid,v});return!!j}
 function counts(e){const c={y:0,n:0,m:0};Object.values(e.rsvp).forEach(v=>c[v]++);c.u=S.members.length-c.y-c.n-c.m;return c}
 
 function vSchedule(){
@@ -355,7 +360,7 @@ function vSchedule(){
     <div class="hx"><span data-wxs="${n.no}"></span><a class="hb" href="${routeOf(n)}" target="_blank" rel="noopener">🗺 ルート案内</a>${/^https:\/\//.test(crs(n).url||'')?`<a class="hb" href="${esc(crs(n).url)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${crs(n).phone?`<a class="hb" href="tel:${esc(crs(n).phone.replace(/[^0-9+]/g,''))}">📞 電話</a>`:''}</div>
     <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ 出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}</span>
     ${meSelect()}
-    ${!meOk()?'<div class="ask">↑ ログインすると、出欠を回答できます</div>':!n.rsvp[S.me]||rsvpEdit===n.no?'<div class="ask">この回に参加しますか？</div>':''}
+    ${!meOk()?'<div class="ask">↑ ログインすると、出欠を回答できます</div>':(!n.rsvp[S.me]||rsvpEdit===n.no)&&!(closed(n)&&!S.admin)?'<div class="ask">この回に参加しますか？</div>':''}
     ${meOk()?rsvpBtns(n):''}
     ${myPaid(n)}
     <div class="row" style="margin-top:12px;font-size:14px;justify-content:space-between"><span>参加 <b>${c.y}</b>名 ・ 不参加 ${c.n} ・ 未定 ${c.m}</span><span class="row" style="gap:6px">${S.admin&&days<=1?`<button class="btn s o" style="background:var(--gold);border-color:var(--gold);color:#1b1500" data-go="checkin-${n.no}">受付</button>`:''}<button class="btn s o" style="background:#fff;border-color:#fff" data-go="event-${n.no}">詳細</button></span></div>
@@ -406,6 +411,9 @@ function vEvent(){
   </div>
   ${infoCard(e,true)}
   ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}${myPaid(e)}</div>`:myPaid(e)?`<div class="card" style="padding:4px 16px 14px">${myPaid(e)}</div>`:''}
+  ${S.admin&&open?`<div class="card"><h3>幹事が出欠を入れる</h3><p class="note" style="margin:-4px 0 8px">${closed(e)?'締切を過ぎたので、メンバーは自分では変えられません。連絡があった人はここで変えてください。':'電話やLINEで連絡があった人の分を入れられます。'}</p>
+    <select id="ar-mid" style="width:100%" aria-label="メンバー"><option value="">名前を選ぶ…</option>${S.members.map(m=>`<option value="${m.id}">${esc(m.name)}（${e.rsvp[m.id]?RL[e.rsvp[m.id]]:'未回答'}）</option>`).join('')}</select>
+    <div class="rsvp" style="margin-top:8px">${[['y','参加'],['n','不参加'],['m','未定']].map(([k,l])=>`<button data-act="admrsvp" data-no="${e.no}" data-v="${k}">${l}</button>`).join('')}</div></div>`:''}
   <div class="card"><h3>出欠状況</h3>
     <div class="stat"><div><b>${c.y}</b><span>参加</span></div><div><b>${c.n+c.m}</b><span>不参加・未定</span></div><div><b>${c.u}</b><span>未回答</span></div></div>
     <p style="margin:12px 0 0;font-weight:700">参加（${c.y}名）</p>${names('y','')}
@@ -904,6 +912,8 @@ document.addEventListener('click',ev2=>{
   else if(a==='reload'){load()}
   else if(a==='logold'){showOld=!showOld;render()}
   else if(a==='rsvp'&&!meOk()){openWho()}
+  else if(a==='rsvp'&&closed(e)&&!S.admin){toast('締切を過ぎたため変更できません。幹事に連絡してください')}
+  else if(a==='admrsvp'){const mid=$('#ar-mid').value;if(!mid){toast('名前を選んでください');return}const v=b.dataset.v;setRsvpAdm(e,mid,v).then(ok=>{if(ok){toast(`${nm(mid)}さんを「${RL[v]}」にしました`);render()}})}
   else if(a==='rsvp'){const pv=e.rsvp[S.me],v=b.dataset.v;rsvpEdit=null;if(pv===v){render();return}e.rsvp[S.me]=v;render();
     api('rsvp',{eid:e.id,mid:S.me,mpin:S.mpin,v}).then(j=>{if(j)toast(pv?`${nm(S.me)}さん：${RL[v]}に変更しました。幹事に通知されます`:`${nm(S.me)}さん：${RL[v]}で回答しました`)})}
   else if(a==='logseen'){(S.log||[]).forEach(x=>x.seen=true);render();api('logSeen',{})}
