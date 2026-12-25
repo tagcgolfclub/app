@@ -20,9 +20,14 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
 .hw{max-width:720px;margin:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{font-weight:900;font-size:22px;letter-spacing:.02em;flex:1}
+.logo{font-weight:900;font-size:22px;letter-spacing:.02em;flex:1 0 auto;white-space:nowrap}
+.hme{min-width:0;flex:0 1 auto}
 .logo small{display:block;font-size:12px;font-weight:500;opacity:.8}
-.mode{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
+.hmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink,#111);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
+.hmenu a,.hmenu button{all:unset;cursor:pointer;padding:12px 14px;border-radius:8px;font-size:15px;font-weight:700}.hmenu a:hover,.hmenu button:hover{background:#eef5f0}.hmenu small{display:block;padding:8px 14px 4px;color:#667;font-size:12px}
+.mode{display:none!important}.mode0{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
 .mode button{border:0;background:none;color:#fff;padding:8px 14px;border-radius:999px;min-height:38px;font-size:14px;font-weight:700}
 .mode button[aria-pressed=true]{background:#fff;color:var(--g)}
 main{max-width:720px;margin:auto;padding:0 14px}
@@ -169,18 +174,19 @@ body.busy2 .busyp{display:flex}@keyframes spin{to{transform:rotate(360deg)}}
 <body>
 <header><div class="hw">
 <a class="logo" href="#schedule" aria-label="トップに戻る" style="color:inherit;text-decoration:none">TAGC会<small>月例ハンデ戦</small></a>
+<div class="hme" id="hd-me"></div>
 <div class="mode" role="group" aria-label="表示モード">
 <button id="m-mem" aria-pressed="true">メンバー</button>
 <button id="m-adm" aria-pressed="false">幹事</button>
 </div>
 </div></header>
 <datalist id="crs-list"></datalist><main id="app"><p class="note" style="padding:20px 0">読み込み中…</p></main>
-<div class="ov" id="whod" hidden><form class="card dlg" id="whof"><h3>あなたはどなたですか</h3>
-<label style="font-weight:700;font-size:14px">名前<select id="who-sel" style="width:100%;margin-top:4px"></select></label>
+<div class="ov" id="whod" hidden><form class="card dlg" id="whof"><h3>ログイン</h3>
+<div id="who-s1"><label style="font-weight:700;font-size:14px">お名前（フルネーム）<input type="text" id="who-name" autocomplete="name" placeholder="例：山田 太郎" style="width:100%;margin-top:4px;font-size:18px"></label><input type="hidden" id="who-sel"></div>
 <p class="note" id="who-msg" style="margin:10px 0 6px"></p>
-<input type="password" id="who-pin" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="本人用の暗証番号" placeholder="4桁の数字" style="width:100%;font-size:22px;text-align:center;letter-spacing:.3em">
+<input type="password" hidden id="who-pin" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="本人用の暗証番号" placeholder="4桁の数字" style="width:100%;font-size:22px;text-align:center;letter-spacing:.3em">
 <p class="warn" id="who-err" hidden></p>
-<div class="row" style="margin-top:12px"><button class="btn" style="flex:1">決定</button><button type="button" class="btn o" id="who-x">やめる</button></div></form></div>
+<div class="row" style="margin-top:12px"><button class="btn" style="flex:1" id="who-go">次へ</button><button type="button" class="btn o" id="who-x">やめる</button></div></form></div>
 <div class="ov" id="pin" hidden><form class="card dlg" id="pinf"><h3>幹事メニューに入る</h3><p class="note" style="margin:0 0 10px">幹事だけが知っている合言葉を入れてください。</p><input type="password" id="pin-in" inputmode="numeric" autocomplete="off" aria-label="合言葉" style="width:100%;font-size:22px;text-align:center;letter-spacing:.3em"><p class="warn" id="pin-err" hidden>合言葉が違います</p><div class="row" style="margin-top:12px"><button class="btn" style="flex:1">入る</button><button type="button" class="btn o" id="pin-x">やめる</button></div></form></div>
 <div class="toast" id="toast"></div>
 <nav id="nav"></nav>
@@ -290,7 +296,12 @@ function route(){
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function toast(t,kind){const e=$('#toast');e.textContent=t;e.classList.toggle('err',kind==='err'||(kind==null&&/できません|違い|違う|失敗|ください|見つかりません|エラー|足りません|変更されています/.test(t)));e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),e.classList.contains('err')?3500:2200)}
 
+function hdMe(){const h=$('#hd-me');if(!h)return;const lab=meOk()?`${esc(nm(S.me))}さん`:'ログイン';
+  const adm=S.admin?`<button type="button" data-act="hmem">メンバー表示に戻る</button>`:`<button type="button" data-act="hadm">幹事メニュー</button>`;
+  h.innerHTML=`<button type="button" class="${meOk()?'in':''}" data-act="hmenu" aria-haspopup="true" aria-expanded="${!!hdOpen}">${S.admin?'<span class="hadm">幹事</span>':''}${lab} ▾</button>${hdOpen?`<div class="hmenu" role="menu">${meOk()?`<small>ログイン中</small><a href="#member-${S.me}" data-act="hclose">自分のページ</a>`:`<button type="button" data-act="who">ログインする</button>`}${adm}${meOk()?'<button type="button" data-act="logout">ログアウト</button>':''}</div>`:''}`}
+let hdOpen=false;
 function render(){
+  hdMe();
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
   const cur=view==='event'||view==='checkin'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
@@ -303,8 +314,8 @@ function render(){
 const hasPin=m=>m?.hasPin??!!m?.mpin;
 const meOk=()=>!!(S.me&&S.mpin&&mem(S.me));
 function meSelect(){
-  return meOk()?`<div class="who">あなた：<b style="flex:1;font-size:16px">${esc(nm(S.me))}さん</b><button type="button" class="btn s o" data-act="who">切り替え</button></div>`
-  :`<div class="who"><button type="button" class="btn s" data-act="who" style="flex:1">自分の名前を選ぶ</button></div>`;
+  return meOk()?''
+  :`<div class="who"><button type="button" class="btn s" data-act="who" style="flex:1">ログインする（初めての人も）</button></div>`;
 }
 function rsvpBtns(e){
   const v=e.rsvp[S.me];
@@ -337,7 +348,7 @@ function vSchedule(){
     <div class="hx"><span data-wxs="${n.no}"></span><a class="hb" href="${routeOf(n)}" target="_blank" rel="noopener">🗺 ルート案内</a>${/^https:\/\//.test(crs(n).url||'')?`<a class="hb" href="${esc(crs(n).url)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}</div>
     <span class="cd">${days>0?`あと${days}日`:days===0?'本日開催':'開催済み'} ・ 出欠締切 ${deadline.getMonth()+1}/${deadline.getDate()}</span>
     ${meSelect()}
-    ${!meOk()?'<div class="ask">↑ まず自分の名前を選ぶと、出欠を回答できます</div>':!n.rsvp[S.me]||rsvpEdit===n.no?'<div class="ask">この回に参加しますか？</div>':''}
+    ${!meOk()?'<div class="ask">↑ ログインすると、出欠を回答できます</div>':!n.rsvp[S.me]||rsvpEdit===n.no?'<div class="ask">この回に参加しますか？</div>':''}
     ${meOk()?rsvpBtns(n):''}
     ${myPaid(n)}
     <div class="row" style="margin-top:12px;font-size:14px;justify-content:space-between"><span>参加 <b>${c.y}</b>名 ・ 不参加 ${c.n} ・ 未定 ${c.m}</span><span class="row" style="gap:6px">${S.admin&&days<=1?`<button class="btn s o" style="background:var(--gold);border-color:var(--gold);color:#1b1500" data-go="checkin-${n.no}">受付</button>`:''}<button class="btn s o" style="background:#fff;border-color:#fff" data-go="event-${n.no}">詳細</button></span></div>
@@ -821,11 +832,13 @@ async function squarePhoto(f){
 }
 async function verifyMember(id,pin){const j=await api('claim',{mid:id,mpin:pin});return j?j.result:'err'}
 async function resetMemberPin(m){const j=await api('resetMemberPin',{mid:m.id});return!!j}
-function whoMsg(){const m=mem($('#who-sel').value);$('#who-err').hidden=true;$('#who-msg').textContent=hasPin(m)?`${m.name}さんの暗証番号を入れてください。`:`${m.name}さんは初めてです。自分で決めた4桁の暗証番号を入れてください。次からほかの端末で使うときの本人確認になるので、忘れないでください。`}
+const nkey=t=>String(t||'').normalize('NFKC').replace(/[\s　・.]/g,'').toLowerCase();
+function whoMsg(){const m=mem($('#who-sel').value);$('#who-err').hidden=true;$('#who-pin').hidden=false;$('#who-go').textContent='ログイン';$('#who-s1').hidden=true;$('#who-msg').textContent=hasPin(m)?`${m.name}さんの暗証番号を入れてください。`:`${m.name}さんは初めてです。自分で決めた4桁の暗証番号を入れてください。次からほかの端末で使うときの本人確認になるので、忘れないでください。`}
 function openWho(){
-  $('#who-sel').innerHTML=S.members.map(m=>`<option value="${m.id}" ${m.id===S.me?'selected':''}>${esc(m.name)}</option>`).join('');
-  $('#who-pin').value='';whoMsg();$('#whod').hidden=false;$('#who-pin').focus();
+  $('#who-sel').value='';$('#who-name').value='';$('#who-pin').value='';$('#who-pin').hidden=true;$('#who-s1').hidden=false;$('#who-err').hidden=true;$('#who-go').textContent='次へ';
+  $('#who-msg').textContent='登録されているお名前を、フルネームで入れてください。';$('#whod').hidden=false;$('#who-name').focus();
 }
+function whoFind(){const q=nkey($('#who-name').value);if(!q)return null;const L=S.members.filter(m=>nkey(m.name)===q);return L.length===1?L[0]:null}
 let imp=null;
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id!=='imp-file'||!t.files[0])return;t.files[0].text().then(x=>{let d;try{d=JSON.parse(x)}catch(e){}
   if(!d||d.format!=='tagc-history-v1'){toast('取り込み用のファイルではありません');return}
@@ -867,10 +880,16 @@ const resText=e=>`【TAGC会 第${e.no}回 結果】\n${fmt(e.date)} ${e.course}
 
 /* ---------- 操作 ---------- */
 document.addEventListener('click',ev2=>{
+  if(hdOpen&&!ev2.target.closest('#hd-me')){hdOpen=false;hdMe()}
   const g=ev2.target.closest('[data-go]');if(g){go(g.dataset.go);return}
   const b=ev2.target.closest('[data-act]');if(!b)return;
   const no=+b.dataset.no||(draft?.no??0),e=no?ev(no):null,a=b.dataset.act;
-  if(a==='who'){openWho()}
+  if(a==='who'){hdOpen=false;openWho()}
+  else if(a==='hmenu'){hdOpen=!hdOpen;hdMe();return}
+  else if(a==='hclose'){hdOpen=false;hdMe()}
+  else if(a==='hadm'){hdOpen=false;hdMe();$('#m-adm').click()}
+  else if(a==='hmem'){hdOpen=false;$('#m-mem').click()}
+  else if(a==='logout'){hdOpen=false;S.me=null;S.mpin='';rsvpEdit=null;save();render();toast('ログアウトしました')}
   else if(a==='resetmp'){const m=mem(b.dataset.id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当にリセット';return}resetMemberPin(m).then(ok=>{if(ok){toast(`${m.name}さんの暗証番号をリセットしました`);render()}})}
   else if(a==='rsvpedit'){rsvpEdit=no;render()}
   else if(a==='rsvpcancel'){rsvpEdit=null;render()}
@@ -1022,11 +1041,14 @@ $('#m-mem').onclick=()=>{S.admin=false;if(view==='admin')go('schedule');else ren
 const enter=()=>{S.admin=true;render();toast(S.pinDefault?'幹事の合言葉が初期値（1234）のままです。設定タブで変えてください':'幹事モード：入力・編集ができます')};
 $('#m-adm').onclick=()=>{if(S.admin)return;if(S.unlocked)return enter();$('#pin-err').hidden=true;$('#pin-in').value='';$('#pin').hidden=false;$('#pin-in').focus()};
 $('#who-x').onclick=()=>{$('#whod').hidden=true};
-$('#whof').onsubmit=async ev4=>{ev4.preventDefault();const id=$('#who-sel').value,pin=$('#who-pin').value.trim();
+$('#whof').onsubmit=async ev4=>{ev4.preventDefault();
+  if(!$('#who-sel').value){const m=whoFind();if(!m){$('#who-err').textContent='そのお名前は登録されていません。漢字とフルネームを確かめてください。わからないときは幹事に連絡してください。';$('#who-err').hidden=false;$('#who-name').select();return}
+    $('#who-sel').value=m.id;whoMsg();$('#who-pin').focus();return}
+  const id=$('#who-sel').value,pin=$('#who-pin').value.trim();
   if(!/^\d{4,8}$/.test(pin)){$('#who-err').textContent='4桁の数字を入れてください';$('#who-err').hidden=false;return}
   const r=await verifyMember(id,pin);
   if(r==='err')return;if(r==='ng'){$('#who-err').textContent='暗証番号が違います。忘れた場合は幹事に連絡してください。';$('#who-err').hidden=false;$('#who-pin').select();return}
-  S.me=id;S.mpin=pin;rsvpEdit=null;save();$('#whod').hidden=true;render();toast(r==='set'?`${nm(id)}さんの暗証番号を登録しました`:`${nm(id)}さんとして使います`)};
+  S.me=id;S.mpin=pin;rsvpEdit=null;save();$('#whod').hidden=true;render();toast(r==='set'?`${nm(id)}さんの暗証番号を登録しました`:`${nm(id)}さんでログインしました`)};
 $('#pin-x').onclick=()=>{$('#pin').hidden=true};
 $('#pinf').onsubmit=async ev3=>{ev3.preventDefault();const v=$('#pin-in').value;busy(true);
   try{const j=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'checkPin',pin:v,k:K})})).json();
