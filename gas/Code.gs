@@ -1,3 +1,4 @@
+// TAGC会 Apps Script（GitHubの gas/Code.gs から自動で反映されます。ここを直接直さないでください）
 /**
  * TAGC会アプリ データ用スクリプト（Googleスプレッドシート + Apps Script）
  *
