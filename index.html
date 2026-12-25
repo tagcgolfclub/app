@@ -424,7 +424,6 @@ function vEvent(){
     ${S.admin&&!e.cancel?`<div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-go="checkin-${e.no}">当日の受付（出場費の受け取り）</button></div>`:''}
     ${courseEd(e)}
   </div>`:''}
-  ${evInfo(e)}
   ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}${myPaid(e)}</div>`:myPaid(e)?`<div class="card" style="padding:4px 16px 14px">${myPaid(e)}</div>`:''}
   ${S.admin&&open?`<div class="card"><h3>幹事が出欠を入れる</h3><p class="note" style="margin:-4px 0 8px">${closed(e)?'締切を過ぎたので、メンバーは自分では変えられません。連絡があった人はここで変えてください。':'電話やLINEで連絡があった人の分を入れられます。'}</p>
     <select id="ar-mid" style="width:100%" aria-label="メンバー"><option value="">名前を選ぶ…</option>${S.members.map(m=>`<option value="${m.id}">${esc(m.name)}（${e.rsvp[m.id]?RL[e.rsvp[m.id]]:'未回答'}）</option>`).join('')}</select>
@@ -481,6 +480,7 @@ async function wxFor(e){
     if(!j.daily)return{err:'まだ予報が出ていません'};return j})().catch(()=>({err:'天気予報を読み込めませんでした'}));
 }
 function fillWxs(){document.querySelectorAll('[data-wxs]').forEach(async el=>{const e=ev(+el.dataset.wxs);if(!e)return;const c=crs(e),d=Math.round((parse(e.date)-today())/864e5);
+  if(d>15&&!e.cancel&&(c.addr||c.lat)){el.className='hb wxs';el.style.opacity='.75';el.textContent='☁ 天気予報は開催の約2週間前から';return}
   if(!(c.addr||c.lat)||d<0||d>15){el.remove();return}const j=await wxFor(e);if(!el.isConnected)return;if(j.err){el.remove();return}
   const D=j.daily,[ic,lb]=WXC(D.weather_code[0]);el.className='hb wxs';el.innerHTML=`${ic} ${lb} ${Math.round(D.temperature_2m_max[0])}℃/${Math.round(D.temperature_2m_min[0])}℃ ・ 降水${D.precipitation_probability_max[0]??'—'}%`})}
 function fillWx(){fillWxs();document.querySelectorAll('[data-wx]').forEach(async el=>{const e=ev(+el.dataset.wx);if(!e)return;const j=await wxFor(e);if(!el.isConnected)return;
