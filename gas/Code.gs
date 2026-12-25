@@ -82,7 +82,10 @@ function setting(name) { const r = rows('settings').find(x => x[0] === name); re
 function setSetting(name, val) {
   const sh = sheet('settings'); const data = rows('settings');
   const i = data.findIndex(x => x[0] === name);
-  if (i >= 0) sh.getRange(i + 2, 2).setValue(val); else sh.appendRow([name, val]);
+  // 「30000,20000」のような値をスプレッドシートが1つの数字に変えないよう、文字として保存する
+  const r = i >= 0 ? i + 2 : sh.getLastRow() + 1;
+  if (i < 0) sh.getRange(r, 1).setValue(name);
+  sh.getRange(r, 2).setNumberFormat('@').setValue(typeof val === 'string' ? val : String(val));
 }
 function ymd(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Tokyo', 'yyyy-MM-dd') : String(v); }
 function hm(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Tokyo', 'H:mm') : String(v); }
@@ -114,8 +117,10 @@ function doGet(e) {
 }
 function load() {
   try { seedCourses(); } catch (e) { }
+  try { repairPrizes(); } catch (e) { }
+  try { fillPastWeather(); } catch (e) { }
   const members = rows('members').filter(r => r[0]).map(r => ({ id: String(r[0]), name: String(r[1]), hc: num(r[2]), note: String(r[3] || ''), senior: r[4] === true || r[4] === '○' || r[4] === 'はい', photo: String(r[5] || ''), hasPin: !!r[6] }));
-  const evs = rows('events').filter(r => r[0]).map(r => ({ id: String(r[0]), date: ymd(r[1]), course: String(r[2] || 'コース未定'), prizes: String(r[3] || '').split(',').filter(x => x.trim() !== '').map(x => +x || 0), pool: num(r[4]) || 0, cancel: r[5] === true || r[5] === '中止', mult: num(r[6]) > 1 ? num(r[6]) : undefined, hist: r[7] === true || r[7] === 'はい', fee: num(r[8]), other: num(r[9]) || 0, pzPaid: String(r[10] || '').split(',').filter(Boolean), rsvp: {}, pairing: null, results: null }));
+  const evs = rows('events').filter(r => r[0]).map(r => ({ id: String(r[0]), date: ymd(r[1]), course: String(r[2] || 'コース未定'), prizes: pzList(r[3]), pzBad: pzBroken(r[3]), pool: num(r[4]) || 0, cancel: r[5] === true || r[5] === '中止', mult: num(r[6]) > 1 ? num(r[6]) : undefined, hist: r[7] === true || r[7] === 'はい', fee: num(r[8]), other: num(r[9]) || 0, pzPaid: String(r[10] || '').split(',').filter(Boolean), rsvp: {}, pairing: null, results: null }));
   evs.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const first = num(setting('最初の回の番号')) || 1;
   evs.forEach((e, i) => { e.no = first + i; e.season = +e.date.slice(0, 4); });
@@ -137,7 +142,7 @@ function load() {
   const log = rows('log').map(r => ({ t: new Date(r[0]).getTime(), id: String(r[1]), eid: String(r[3]), from: ANS_R[r[4]], to: ANS_R[r[5]], seen: r[6] === true || r[6] === '済' }))
     .filter(x => x.from && x.to).sort((a, b) => b.t - a.t).slice(0, 200);
   log.forEach(x => { const e = byId[x.eid]; x.no = e ? e.no : null; });
-  return { members, events: evs, log, annual: annualPrizes(), apaid: annualPaid(), courses: jsonSetting('コース情報', {}), notices: jsonSetting('お知らせ', []), fee: num(setting('出場費')) || 3000, notify: { line: setting('LINE通知') === 'する', mail: setting('メール通知') === 'する', addr: '' } };
+  return { members, events: evs, log, annual: annualPrizes(), apaid: annualPaid(), courses: jsonSetting('コース情報', {}), wx: jsonSetting('過去の天気', {}), notices: jsonSetting('お知らせ', []), fee: num(setting('出場費')) || 3000, notify: { line: setting('LINE通知') === 'する', mail: setting('メール通知') === 'する', addr: '' } };
 }
 
 /* ---------- 書き込み ---------- */
@@ -351,6 +356,7 @@ ACTIONS.setPhoto = function (q) {
 };
 ACTIONS.setPrizes = admin(function (q) {
   const sh = sheet('events'); const i = rows('events').findIndex(r => r[0] === q.eid); if (i < 0) throw new Error('回が見つかりません');
+  sh.getRange(i + 2, 4).setNumberFormat('@');
   sh.getRange(i + 2, 4, 1, 2).setValues([[(q.prizes || []).map(v => Math.max(0, +v || 0)).join(','), Math.max(0, +q.pool || 0)]]);
   if ('fee' in q) { ensureCols(); sh.getRange(i + 2, 9, 1, 2).setValues([[q.fee == null || q.fee === '' ? '' : Math.max(0, +q.fee || 0), Math.max(0, +q.other || 0)]]); }
 });
@@ -393,8 +399,39 @@ ACTIONS.setPzPaid = admin(function (q) {
   ensureCols(); sheet('events').getRange(i + 2, 11).setValue((q.ids || []).map(String).join(','));
 });
 ACTIONS.setApaid = admin(function (q) { setSetting('年間賞金を渡した' + (+q.year), (q.ids || []).map(String).join(',')); });
+// 以前の保存で「30000,20000,10000」が 300002000010000 のような1つの数字に変わってしまったものは壊れた値として扱う
+function pzBroken(v) { return typeof v === 'number' && v >= 1000000; }
+function pzList(v) { return pzBroken(v) ? [] : String(v === null || v === undefined ? '' : v).split(',').filter(x => x.trim() !== '').map(x => +x || 0); }
+// 開催日の天気（Open-Meteo の過去の気象データ、キー不要）。成績が入った回を1回だけ調べて残す
+function fillPastWeather() {
+  const W = jsonSetting('過去の天気', {}), C = jsonSetting('コース情報', {});
+  const done = {}; rows('results').forEach(r => { done[r[0]] = 1; });
+  const lim = new Date(Date.now() - 6 * 864e5);
+  const todo = rows('events').filter(r => r[0] && done[r[0]] && !W[r[0]] && r[5] !== true && r[5] !== '中止' && new Date(ymd(r[1]) + 'T00:00:00+09:00') < lim)
+    .map(r => ({ id: String(r[0]), d: ymd(r[1]), c: C[String(r[2])] || {} })).filter(x => x.c.lat && x.c.lon).slice(0, 40);
+  if (!todo.length) return;
+  const res = UrlFetchApp.fetchAll(todo.map(x => ({ url: 'https://archive-api.open-meteo.com/v1/archive?latitude=' + x.c.lat + '&longitude=' + x.c.lon + '&start_date=' + x.d + '&end_date=' + x.d + '&daily=weather_code,precipitation_sum,temperature_2m_max,wind_speed_10m_max&hourly=precipitation&timezone=Asia%2FTokyo', muteHttpExceptions: true })));
+  let n = 0;
+  res.forEach((r, i) => {
+    if (r.getResponseCode() !== 200) return;
+    const j = JSON.parse(r.getContentText()), d = j.daily || {}, h = (j.hourly || {}).precipitation || [];
+    if (d.weather_code == null || d.weather_code[0] == null) return;
+    // プレー中（7時〜15時）の雨量も残す
+    const play = h.slice(7, 16).reduce((t, v) => t + (+v || 0), 0);
+    W[todo[i].id] = { c: d.weather_code[0], p: +(+d.precipitation_sum[0] || 0).toFixed(1), pp: +play.toFixed(1), t: d.temperature_2m_max[0], w: d.wind_speed_10m_max[0] }; n++;
+  });
+  if (n) setSetting('過去の天気', JSON.stringify(W));
+}
+// 天気の取得が動かないときに、エディタでこの関数を1回実行して外部への接続を許可する
+function setupWeather() { UrlFetchApp.fetch('https://archive-api.open-meteo.com/v1/archive?latitude=35.7&longitude=140.1&start_date=2025-01-01&end_date=2025-01-01&daily=weather_code'); fillPastWeather(); }
 function annualPrizes() {
-  const o = {}; rows('settings').forEach(r => { const m = String(r[0]).match(/^年間賞金(\d{4})$/); if (m) o[m[1]] = String(r[1]).split(',').map(x => +x || 0); }); return o;
+  const o = {}; rows('settings').forEach(r => { const m = String(r[0]).match(/^年間賞金(\d{4})$/); if (m) o[m[1]] = pzList(r[1]); }); return o;
+}
+// 2025年の年間賞金は過去の記録（積み立て表）で分かっているので直す
+function repairPrizes() {
+  if (setting('賞金の修復') === '2026-12-25') return;
+  const v = setting('年間賞金2025'); if (pzBroken(v) && String(v) === '300002000010000') setSetting('年間賞金2025', '30000,20000,10000');
+  setSetting('賞金の修復', '2026-12-25');
 }
 
 /* ---------- 通知 ---------- */

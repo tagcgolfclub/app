@@ -596,7 +596,7 @@ function vResults(){
   if(draft&&draft.no===e.no)return vEntry(e);
   const rows=rank(e);
   return`<h2>成績</h2>${resTabs()}${evPicker(list,e.no,'pickres')}
-  <div class="card"><div class="note">第${e.no}回 ・ ${esc(e.course)}</div><h3 style="font-size:20px;margin:0">${fmt(e.date)}　${rows.length}名参加</h3>
+  <div class="card"><div class="note">第${e.no}回 ・ ${esc(e.course)}</div><h3 style="font-size:20px;margin:0">${fmt(e.date)}　${rows.length}名参加</h3>${wxBadge(e)?`<div style="margin-top:6px">${wxBadge(e)}</div>`:''}
   ${S.admin?`<div class="row" style="margin-top:10px"><button class="btn s" data-act="entry" data-no="${e.no}">${e.results?'結果を修正':'結果を入力'}</button>${e.results?`<button class="btn s o" data-act="copyres" data-no="${e.no}">LINE用にコピー</button>`:''}</div>`:''}
   </div>
   ${rows.length?`<div class="card" style="padding:6px 8px"><table><thead><tr><th>順位</th><th>氏名</th><th>グロス</th><th>HC</th><th>ネット</th><th>P</th></tr></thead><tbody>
@@ -633,11 +633,18 @@ function vEntry(e){
 }
 
 let rkTab='month',rkY=0,rkOpen={},rkSel=null;
+// 開催日の天気（サーバーが過去の気象データから調べたもの）。pp=プレー中(7〜16時)の雨量、p=1日の雨量
+const wxOf=e=>(S.wx||{})[e.id];
+const rainy=w=>!!w&&(w.pp??w.p)>=1;
+const sunny=w=>!!w&&w.c<=2&&(w.pp??w.p)<0.5;
+function wxBadge(e){const w=wxOf(e);if(!w)return'';const[i,l]=rainy(w)&&w.c<51?['🌦️','小雨']:WXC(w.c);return`<span class="tag" style="background:#eef3f7;color:#234">${i} ${l}${(w.pp??w.p)>=0.5?` ${w.pp??w.p}mm`:''}${w.t!=null?` ・ 最高${Math.round(w.t)}℃`:''}${w.w>=30?' ・ 風強め':''}</span>`}
 function boards(y){
   const evs=S.events.filter(e=>e.results&&!e.cancel&&(!y||e.season===y));
-  const P={};const g=id=>P[id]??={id,n:0,w:0,t3:0,p:0,gs:[],ns:[],bg:0,money:0};
+  const P={};const g=id=>P[id]??={id,n:0,w:0,t3:0,p:0,gs:[],ns:[],bg:0,money:0,wn:0,wr:0,ws:0,rr:[],dr:[]};
   const rounds=[];
-  evs.forEach(e=>{const R=rank(e);const gr=R.filter(r=>r.gross>0);const low=gr.length?Math.min(...gr.map(r=>r.gross)):null;
+  evs.forEach(e=>{const R=rank(e);const w=wxOf(e);if(w){const nt=R.filter(r=>r.net!=null),av=nt.length?nt.reduce((t,r)=>t+r.net,0)/nt.length:0;
+      R.forEach(r=>{const o=g(r.id);o.wn++;if(rainy(w))o.wr++;if(sunny(w))o.ws++;if(r.net!=null&&nt.length>=4)(rainy(w)?o.rr:o.dr).push(r.net-av)})}
+    const gr=R.filter(r=>r.gross>0);const low=gr.length?Math.min(...gr.map(r=>r.gross)):null;
     R.forEach(r=>{const o=g(r.id);o.n++;o.p+=r.p;if(r.pos===1)o.w++;if((r.pos>0&&r.pos<=3))o.t3++;o.money+=pz(e,r.pos);if(r.gross>0){o.gs.push(r.gross);rounds.push({id:r.id,v:r.gross,e});if(r.gross===low)o.bg++}if(r.net!=null)o.ns.push(r.net)})});
   (y?[y]:years()).forEach(yy=>annual(yy).forEach((r,i)=>{if(P[r.id])P[r.id].money+=apz(yy,i+1)}));
   // 連続出場
@@ -656,6 +663,15 @@ function boards(y){
     {k:'p',h:'獲得ポイント（出場賞なし）',l:top(L,o=>o.p,v=>v,0,'P')},
     {k:'st',h:'連続出場（最長）',l:top(L.map(o=>({...o,st:streak[o.id]||0})).filter(o=>o.st>1),o=>o.st,v=>v,0,'回')},
   ];
+  if(evs.some(e=>wxOf(e))){
+    const pc=v=>Math.round(v*100)+'%';
+    B.push({k:'rm',h:`雨男（${minN}回以上）`,note:'出た回のうち、プレー中に雨（1mm以上）が降った割合',l:top(L.filter(o=>o.wn>=minN&&o.wr).map(o=>({...o,sub:`${o.wr}/${o.wn}回`})),o=>o.wr/o.wn,pc,0)});
+    B.push({k:'sm',h:`晴れ男（${minN}回以上）`,note:'出た回のうち、晴れて雨が降らなかった割合',l:top(L.filter(o=>o.wn>=minN&&o.ws).map(o=>({...o,sub:`${o.ws}/${o.wn}回`})),o=>o.ws/o.wn,pc,0)});
+    const df=o=>avg(o.rr)-avg(o.dr),sg=v=>(v>0?'+':'')+v.toFixed(1)+'打';
+    const rs=L.filter(o=>o.rr.length>=2&&o.dr.length>=2).map(o=>({...o,sub:`雨${o.rr.length}回`}));
+    B.push({k:'rs',h:'雨に強い',note:'その日の平均ネットとの差を、雨の日と雨でない日で比べたもの。マイナスが大きいほど雨の日に強い（雨の日2回以上）',l:top(rs.filter(o=>df(o)<0),df,sg,1)});
+    B.push({k:'rw',h:'雨に弱い',note:'同じ比べ方で、プラスが大きいほど雨の日に崩れる（雨の日2回以上）',l:top(rs.filter(o=>df(o)>0),df,sg,0)});
+  }
   if(evs.some(e=>(e.prizes||[]).some(v=>+v>0)))B.push({k:'m',h:'賞金',note:'月間賞金を入れた回と年間賞金の合計です',l:top(L.filter(o=>o.money),o=>o.money,yen,0)});
   return B;
 }
@@ -734,7 +750,7 @@ const payList=(W,attrs)=>W.length?`<p style="margin:14px 0 2px;font-weight:700">
 function prizeCard(e){
   const P=e.prizes||[],sum=P.reduce((t,v)=>t+(+v||0),0);
   if(!S.admin)return P.length||e.pool?`<div class="card"><h3>賞金</h3><div class="names">${P.map((v,i)=>v?`<span>${i+1}位 ${yen(v)}</span>`:'').join('')}${e.pool?`<span>年間プール ${yen(e.pool)}</span>`:''}</div></div>`:'';
-  return`<div class="card"><h3>賞金とプール（幹事）</h3>
+  return`<div class="card"><h3>賞金とプール（幹事）</h3>${e.pzBad?'<div class="warn">この回の賞金は、以前の保存の不具合で正しく残っていませんでした。お手数ですが、もう一度入れて保存してください。</div>':''}
   <div class="pzr">${P.map((v,i)=>`<label>${i+1}位<input type="number" inputmode="numeric" id="pz-${i}" data-no="${e.no}" value="${v||''}" placeholder="0"></label>`).join('')}
   <label>その他の支出<input type="number" inputmode="numeric" id="oth-in" data-no="${e.no}" value="${e.other||''}" placeholder="0"></label>
   <label>年間プール<input type="number" inputmode="numeric" id="pool-in" data-no="${e.no}" value="${e.pool||''}" placeholder="0"></label>
