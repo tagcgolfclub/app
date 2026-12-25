@@ -316,8 +316,7 @@ function annual(y){
 
 /* ---------- 画面 ---------- */
 const TABS=[
-  ['schedule','予定','<path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'],
-  ['pairing','組合せ','<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 3-5 6-5s4 1 4 3"/>'],
+  ['schedule','ホーム','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
   ['results','成績','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
   ['members','メンバー','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'],
   ['admin','幹事','<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',true]];
@@ -326,7 +325,7 @@ let view='schedule',arg=null,selEv=null,selYear=null,draft=null,rsvpEdit=null,sh
 function route(){
   const h=location.hash.slice(1);
   const ch=h.match(/^chat-(\d+)$/),ci=h.match(/^checkin-(\d+)$/),m=h.match(/^event-(\d+)$/),mm=h.match(/^member-([A-Za-z0-9]+)$/);
-  if(ch){view='chat';arg=+ch[1]}else if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(h==='help'){view='help';arg=null}else if(h==='past'){view='past';arg=null}else if(h==='money'&&S.admin){view='money';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)?h:'schedule';arg=null}
+  if(ch){view='chat';arg=+ch[1]}else if(ci&&S.admin){view='checkin';arg=+ci[1]}else if(h==='hcan'&&S.admin){view='hcan';arg=null}else if(h==='help'){view='help';arg=null}else if(h==='past'){view='past';arg=null}else if(h==='money'&&S.admin){view='money';arg=null}else if(m){view='event';arg=+m[1]}else if(mm){view='member';arg=mm[1]}else if(h==='ranking'){view='results';rkTab='year';arg=null}else{view=TABS.some(t=>t[0]===h)||h==='pairing'?h:'schedule';arg=null}
   if(view==='admin'&&!S.admin)view='schedule';
   draft=null;pdraft=null;render();scrollTo(0,0);
 }
@@ -362,7 +361,7 @@ function vHelp(){
       st(3,'締切を過ぎたら幹事へ','締切のあとは自分では変えられません。幹事に連絡すると、幹事が直してくれます。')]),
     sec('当日に見るところ',[
       st('🗺','トップの緑の部分','天気予報（約2週間前から）、ルート案内、ゴルフ場のホームページ、電話のボタンがあります。'),
-      st('👥','「組合せ」タブ','自分の組・スタート時間・OUT/INが見られます。'),
+      st('👥','組み合わせ','ホームの緑の部分の下に、次の回の組み合わせ表が出ます。前の回の組み合わせは、その回のページの「組み合わせを見る」から見られます。'),
       st('💴','出場費','受付で幹事に渡すと、アプリに「支払い済み」と出ます。'),
       st('💬','参加者チャット','トップの「💬 チャット」か回の画面から開けます。「参加」と答えた人と幹事だけのトークで、ラウンド中の連絡にも使えます。「了解です」などのボタンを押すとすぐ送れます。通知は出ないので、ときどき開いて見てください。')]),
     sec('成績とメンバー',[
@@ -401,7 +400,7 @@ function render(){
   hdMe();
   if(!meOk()&&!S.unlocked){$('#nav').innerHTML='';$('#app').innerHTML=view==='help'?vHelp():vLogin();return}
   $('#m-mem').setAttribute('aria-pressed',!S.admin);$('#m-adm').setAttribute('aria-pressed',S.admin);
-  const cur=view==='hcan'||view==='money'?'admin':view==='event'||view==='checkin'||view==='chat'||view==='past'?'schedule':view==='member'?'members':view;
+  const cur=view==='hcan'||view==='money'?'admin':view==='event'||view==='checkin'||view==='chat'||view==='past'||view==='pairing'?'schedule':view==='member'?'members':view;
   $('#nav').innerHTML=TABS.filter(t=>!t[3]||S.admin).map(t=>`<a href="#${t[0]}" ${t[0]===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</a>`).join('');
   $('#app').innerHTML=({past:vPast,chat:vChat,help:vHelp,schedule:vSchedule,event:vEvent,checkin:vCheckin,hcan:vHcan,money:()=>`<button class="back" data-go="admin">‹ 設定に戻る</button>`+vMoney(),pairing:vPairing,results:vResults,ranking:vRanking,members:vMembers,member:vMember,admin:vAdmin}[view])()+`<p class="demo"><button class="back" data-act="reload">最新の情報を読み込む</button></p>`;
   save();
@@ -464,9 +463,9 @@ function vSchedule(){
 }
 let pastY=null;
 function vPast(){
-  const P=years().filter(s=>s<S.season).sort((a,b)=>b-a);if(!P.length)return'<button class="back" data-go="schedule">‹ 予定に戻る</button><h2>過去の開催</h2><p class="note">まだありません。</p>';
+  const P=years().filter(s=>s<S.season).sort((a,b)=>b-a);if(!P.length)return'<button class="back" data-go="schedule">‹ ホームに戻る</button><h2>過去の開催</h2><p class="note">まだありません。</p>';
   const y=P.includes(pastY)?pastY:P[0];
-  return`<button class="back" data-go="schedule">‹ 予定に戻る</button><h2>過去の開催</h2>
+  return`<button class="back" data-go="schedule">‹ ホームに戻る</button><h2>過去の開催</h2>
   <div class="seg">${P.map(s=>`<button data-act="pasty" data-y="${s}" aria-pressed="${s===y}">${s}年（${range(s)}）</button>`).join('')}</div>
   ${evList(y)}<p class="note">回を押すと、その回の結果や出欠が見られます。</p>`}
 function vYear(y){
@@ -507,7 +506,7 @@ function vEvent(){
   const by=k=>S.members.filter(m=>(e.rsvp[m.id]??'u')===k);
   const names=(k,cls)=>`<div class="names ${cls}">${by(k).map(m=>`<a class="chip" href="#member-${m.id}">${esc(m.name)}</a>`).join('')||'<span>なし</span>'}</div>`;
   const cc=crs(e),pd=parse(e.date),addr=(cc.addr||'').replace(/@?-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+/,'').trim(),hp=/^https:\/\//.test(cc.url||'')?cc.url:'';
-  return`<button class="back" data-go="schedule">‹ 予定に戻る</button>
+  return`<button class="back" data-go="schedule">‹ ホームに戻る</button>
   <section class="card hero ehero">
     <div class="no">第${e.no}回 ・ ${pd.getFullYear()}年</div>
     <div class="dt">${pd.getMonth()+1}月${pd.getDate()}日<span>${WD[pd.getDay()]}曜日</span>${e.dateTbd?'<small style="font-size:13px;margin-left:6px;opacity:.85">（日付未確認）</small>':''}</div>
@@ -709,8 +708,9 @@ function vPairing(){
   if(!e)return'<h2>組み合わせ</h2><p>まだありません</p>';
   selEv=e.no;
   if(pdraft&&pdraft.no===e.no&&S.admin)return pairEditor(e);
+  const backB=`<button class="back" data-go="event-${e.no}">‹ 第${e.no}回のページに戻る</button>`;
   const yes=Object.keys(e.rsvp).filter(k=>e.rsvp[k]==='y').length;
-  return`<h2>組み合わせ表</h2>${evPicker(list,e.no,'pickpair')}
+  return`${backB}<h2>組み合わせ表</h2>${evPicker(list,e.no,'pickpair')}
   <div class="card"><div class="note">第${e.no}回</div><h3 style="font-size:20px;margin:0">${fmt(e.date)}　${esc(e.course)}</h3>
   <div class="note" style="margin-top:6px"><span class="tee b"></span>ブルーティー　<span class="tee w"></span>ホワイトティー（HC15以上・60歳以上）　受付 8:10まで</div>
   ${S.admin?`<div class="row" style="margin-top:12px"><button class="btn s" data-act="autopair" data-no="${e.no}">参加者${yes}名から自動作成</button>${e.pairing?`<button class="btn s" data-act="pedit" data-no="${e.no}">手で変更</button>`:`<button class="btn s o" data-act="pedit" data-no="${e.no}">手で作る</button>`}${e.pairing?`<button class="btn s o" data-act="copypair" data-no="${e.no}">LINE用にコピー</button>`:''}</div><p class="note" style="margin:6px 0 0">自動作成は「自動作成の設定」の組み方と希望に沿って4人ずつに分け、OUT/INと 9:10・9:18・9:25… を割り当てます。</p>`:''}
