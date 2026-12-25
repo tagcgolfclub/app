@@ -522,7 +522,7 @@ ACTIONS.chat = function (q) {
   if (!chatCan(q)) throw new Error('この回に参加する人だけが書き込めます');
   const text = String(q.text || '').trim().slice(0, 300); if (!text) throw new Error('メッセージを入れてください');
   const me = q.am && memberOk(q.am, q.ap) ? String(q.am) : '';
-  chatSh().appendRow([String(q.eid), me || '幹事', me ? memberName(me) : '幹事', text, new Date().toISOString()]);
+  chatSh().appendRow([String(q.eid), me || '幹事', me ? memberName(me) + (adminOk(q) ? '（幹事）' : '') : '幹事', text, new Date().toISOString()]);
   return chatList(q.eid);
 };
 ACTIONS.chat.light = true;
