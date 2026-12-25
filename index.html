@@ -43,6 +43,7 @@ h3{font-size:17px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .hero{background:var(--g) url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20800%20110%22%20preserveAspectRatio=%22xMaxYMax%20slice%22%3E%20%3Ccircle%20cx=%22520%22%20cy=%2238%22%20r=%2215%22%20fill=%22%23f5cf4a%22%20opacity=%22.35%22/%3E%20%3Cpath%20d=%22M0%2070%20C120%2050%20220%2062%20330%2050%20C440%2038%20520%2052%20620%2040%20C700%2031%20760%2034%20800%2026%20V110%20H0Z%22%20fill=%22%231a6e47%22%20opacity=%22.7%22/%3E%20%3Cpath%20d=%22M0%2086%20C140%2066%20260%2082%20380%2066%20C480%2054%20560%2064%20650%2056%20C720%2050%20770%2048%20800%2044%20V110%20H0Z%22%20fill=%22%2323905b%22%20opacity=%22.8%22/%3E%20%3Cpath%20d=%22M0%20102%20C160%2088%20320%20100%20460%2088%20C580%2078%20680%2084%20800%2072%20V110%20H0Z%22%20fill=%22%232ea66a%22%20opacity=%22.75%22/%3E%20%3Cellipse%20cx=%22702%22%20cy=%2280%22%20rx=%2238%22%20ry=%227%22%20fill=%22%235cc48a%22%20opacity=%22.85%22/%3E%20%3Cline%20x1=%22710%22%20y1=%2280%22%20x2=%22710%22%20y2=%2224%22%20stroke=%22%23fff%22%20stroke-width=%222%22/%3E%20%3Cpath%20d=%22M711%2025%20L736%2033%20L711%2041Z%22%20fill=%22%23f5cf4a%22/%3E%20%3Ccircle%20cx=%22683%22%20cy=%2282%22%20r=%222.8%22%20fill=%22%23fff%22/%3E%20%3Cpath%20d=%22M440%2098%20q4%20-10%208%200%20M452%20100%20q4%20-9%208%200%20M560%2092%20q3%20-8%206%200%20M120%2096%20q4%20-9%208%200%22%20stroke=%22%235cc48a%22%20stroke-width=%221.6%22%20fill=%22none%22%20opacity=%22.7%22/%3E%20%3C/svg%3E") right bottom/cover no-repeat;background-size:auto 112px;padding-bottom:104px!important;color:#fff;border:0;margin-top:-2px;border-radius:0 0 22px 22px;margin-inline:-14px;padding:6px 20px 22px}
 .hero .no{font-size:14px;opacity:.85}
+.ehero{border-radius:22px;margin-inline:0;margin-top:4px}.hero .ad{font-size:13px;opacity:.9;margin-top:2px}.hwarn{display:inline-block;background:#f5cf4a;color:#3a2a00;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;margin:6px 6px 0 0}
 .hero .dt{font-size:40px;font-weight:900;line-height:1.05;margin:4px 0}
 .hero .dt span{font-size:18px;font-weight:700;margin-left:6px}
 .hero .co{font-size:17px;font-weight:700}
@@ -408,15 +409,22 @@ function vEvent(){
   const c=counts(e),open=!e.results&&!e.cancel;
   const by=k=>S.members.filter(m=>(e.rsvp[m.id]??'u')===k);
   const names=(k,cls)=>`<div class="names ${cls}">${by(k).map(m=>`<a class="chip" href="#member-${m.id}">${esc(m.name)}</a>`).join('')||'<span>なし</span>'}</div>`;
+  const cc=crs(e),pd=parse(e.date),addr=(cc.addr||'').replace(/@?-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+/,'').trim(),hp=/^https:\/\//.test(cc.url||'')?cc.url:'';
   return`<button class="back" data-go="schedule">‹ 予定に戻る</button>
-  <div class="card">
-    <div class="note">第${e.no}回</div>
-    <h2 style="margin:2px 0 4px;font-size:28px">${fmt(e.date)}${e.dateTbd?'<small class="note">（日付未確認）</small>':''}</h2>${e.cancel?`<div class="warn" style="margin:6px 0">この回は中止になりました${e.results?'（来場した人は出場回数に数えます）':''}</div>`:''}${e.mult>1?`<div class="note">この回はポイント${e.mult}倍です</div>`:''}
-    <div style="font-weight:700">${esc(e.course)}</div>
-    ${S.admin?`<div class="row" style="margin-top:12px"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" list="crs-list" data-crs="1" autocomplete="off" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
+  <section class="card hero ehero">
+    <div class="no">第${e.no}回 ・ ${pd.getFullYear()}年</div>
+    <div class="dt">${pd.getMonth()+1}月${pd.getDate()}日<span>${WD[pd.getDay()]}曜日</span>${e.dateTbd?'<small style="font-size:13px;margin-left:6px;opacity:.85">（日付未確認）</small>':''}</div>
+    <div class="co">${esc(e.course)}</div>
+    ${addr?`<div class="ad">📍 ${esc(addr)}</div>`:''}
+    ${e.cancel?`<div class="hwarn">この回は中止になりました${e.results?'（来場した人は出場回数に数えます）':''}</div>`:''}${e.mult>1?`<div class="hwarn">この回はポイント${e.mult}倍です</div>`:''}
+    <div class="hx">${e.results?wxBadge(e).replace('class="tag" style="background:#eef3f7;color:#234"','class="hb"'):`<span data-wxs="${e.no}"></span>`}<a class="hb" href="${routeOf(e)}" target="_blank" rel="noopener">🗺 ルート案内</a>${hp?`<a class="hb" href="${esc(hp)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${cc.phone?`<a class="hb" href="tel:${esc(cc.phone.replace(/[^0-9+]/g,''))}">📞 ${esc(cc.phone)}</a>`:''}</div>
+  </section>
+  ${S.admin?`<div class="card"><h3>この回の情報を変える（幹事）</h3>
+    ${S.admin?`<div class="row"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" list="crs-list" data-crs="1" autocomplete="off" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
     ${S.admin&&!e.cancel?`<div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-go="checkin-${e.no}">当日の受付（出場費の受け取り）</button></div>`:''}
-  </div>
-  ${infoCard(e,true)}
+    ${courseEd(e)}
+  </div>`:''}
+  ${evInfo(e)}
   ${open?`<div class="card"><h3>出欠の回答</h3>${meSelect()}${rsvpBtns(e)}${myPaid(e)}</div>`:myPaid(e)?`<div class="card" style="padding:4px 16px 14px">${myPaid(e)}</div>`:''}
   ${S.admin&&open?`<div class="card"><h3>幹事が出欠を入れる</h3><p class="note" style="margin:-4px 0 8px">${closed(e)?'締切を過ぎたので、メンバーは自分では変えられません。連絡があった人はここで変えてください。':'電話やLINEで連絡があった人の分を入れられます。'}</p>
     <select id="ar-mid" style="width:100%" aria-label="メンバー"><option value="">名前を選ぶ…</option>${S.members.map(m=>`<option value="${m.id}">${esc(m.name)}（${e.rsvp[m.id]?RL[e.rsvp[m.id]]:'未回答'}）</option>`).join('')}</select>
@@ -481,6 +489,15 @@ function fillWx(){fillWxs();document.querySelectorAll('[data-wx]').forEach(async
   el.innerHTML=`<div class="wx"><span class="wi">${ic}</span><div><b>${lb}</b>　${Math.round(d.temperature_2m_max[0])}℃ / ${Math.round(d.temperature_2m_min[0])}℃<br><small>降水確率 ${d.precipitation_probability_max[0]??'—'}% ・ 風 最大${Math.round(d.wind_speed_10m_max[0])}m/s</small></div></div>
   <div class="wxh">${hs.map(i=>`<div><small>${+H.time[i].slice(11,13)}時</small><span>${WXC(H.weather_code[i])[0]}</span><small>${Math.round(H.temperature_2m[i])}℃ ${H.precipitation_probability[i]??''}%</small></div>`).join('')}</div>`})}
 const routeOf=e=>{const c=crs(e);return`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(/[ぁ-ん一-龥]/.test(c.addr||'')?c.addr:c.lat?`${c.lat},${c.lon}`:(c.addr||e.course))}`};
+function evInfo(e){const c=crs(e),d=Math.round((parse(e.date)-today())/864e5);
+  const wx=!e.cancel&&d>=0&&d<=15?(c.addr||c.lat?`<h3>当日の天気予報</h3><div data-wx="${e.no}"><span class="note">読み込み中…</span></div>`:'<p class="note" style="margin:0">住所が入ると、当日の天気予報が出ます。</p>'):!e.cancel&&d>15?'<p class="note" style="margin:0">天気予報は開催の約2週間前から出ます。</p>':'';
+  return wx?`<div class="card">${wx}</div>`:''}
+function courseEd(e){const c=crs(e);
+  return S.admin?`<details style="margin-top:12px"><summary class="note" style="cursor:pointer">コースの情報を入れる（幹事）</summary>
+    <label class="note">ホームページのアドレス<input type="url" id="cr-url" value="${esc(c.url||'')}" placeholder="https://…" style="width:100%"></label>
+    <label class="note">住所（天気予報とルート案内に使います）<input type="text" id="cr-addr" value="${esc(c.addr||'')}" placeholder="茨城県笠間市…" style="width:100%"></label>
+    <button class="btn s" style="margin-top:8px" data-act="crsave" data-no="${e.no}">保存</button>
+    <p class="note" style="margin:6px 0 0">同じコース名の回すべてに使われます。住所を変えると、天気の場所も住所から探し直します。</p></details>`:''}
 function infoCard(e,edit){
   const c=crs(e),d=Math.round((parse(e.date)-today())/864e5),dest=/[ぁ-ん一-龥]/.test(c.addr||'')?c.addr:c.lat?`${c.lat},${c.lon}`:(c.addr||e.course);
   const route=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
