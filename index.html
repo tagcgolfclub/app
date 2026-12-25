@@ -25,19 +25,19 @@ header{background:var(--g);color:#fff;padding:14px 16px 18px;position:relative}
 .logo small{display:block;font-size:12px;font-weight:500;opacity:.8}
 .dlm{color:#667}.hero .dlm{color:rgba(255,255,255,.9)}
 .hubs{margin:14px 0}.hubs h3{margin:0 0 8px;font-size:16px}.hubg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.hub{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px 12px 12px;display:flex;flex-direction:column;gap:2px;min-height:96px}
-.hub:hover{border-color:var(--g)}.hub .hi{font-size:22px}.hub b{font-size:15px}.hub small{font-size:12px;color:#667}
-.hub.hot{border:2px solid var(--gold);background:#fffaf0}.hub em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:700;background:var(--gold);color:#111;border-radius:999px;padding:2px 8px}
+.hub{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:var(--card);color:var(--ink);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px 12px 12px;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.hub:hover{border-color:var(--g)}.hub .hi{font-size:22px}.hub b{font-size:15px}.hub small{font-size:12px;color:var(--mute)}
+.hub.hot{border:2px solid var(--gold);background:var(--gold2)}.hub em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:700;background:var(--gold);color:#111;border-radius:999px;padding:2px 8px}
 .fold{padding:0}.fold>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:'＋';color:var(--g);font-weight:900}.fold[open]>summary::after{content:'－'}.fold .fb{padding:0 16px 14px}
-.hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e5e9e6)}.hs:first-of-type{border-top:0}.hn{flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--g);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}.hs p{margin:2px 0 0;color:#445;font-size:15px;line-height:1.6}
+.hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e5e9e6)}.hs:first-of-type{border-top:0}.hn{flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--g);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}.hs p{margin:2px 0 0;color:var(--mute);font-size:15px;line-height:1.6}
 .chatlink{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}.chatgo{color:var(--g);font-weight:800;white-space:nowrap}
 body.inchat{overflow:hidden}body.inchat #nav{display:none}
 .lchat{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#8da7c8;height:100dvh}
 .ltop{display:flex;align-items:center;gap:8px;background:#26364a;color:#fff;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}.lbk{color:#fff;text-decoration:none;font-size:30px;line-height:1;padding:0 8px}
 .ltt{display:flex;flex-direction:column;min-width:0}.ltt b{font-size:16px}.ltt small{opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbody{flex:1;overflow-y:auto;padding:12px 10px 8px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
-.lsys{align-self:center;background:rgba(0,0,0,.18);color:#fff;font-size:12px;padding:3px 12px;border-radius:999px;margin:6px 0;text-align:center}
+.lsys{align-self:center;background:rgba(20,30,45,.55);color:#fff;font-size:12px;padding:3px 12px;border-radius:999px;margin:6px 0;text-align:center}
 .lrow{display:flex;gap:8px;align-items:flex-start;max-width:100%}.lrow.cont{margin-top:-2px}.lrow.me{justify-content:flex-end;align-items:flex-end}
 .lav{flex:0 0 36px;width:36px;height:36px;border-radius:50%;object-fit:cover;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:-.5px}.lav.sp{visibility:hidden}
 .lcol{min-width:0;max-width:calc(100% - 52px)}.lnm{font-size:13px;font-weight:700;color:#fff;margin:0 0 3px 4px;text-shadow:0 1px 2px rgba(0,0,0,.35)}.lnm.me{align-self:flex-end;margin:6px 4px 0 0}.lnm i{font-style:normal;opacity:.8;margin-left:4px}
@@ -169,7 +169,7 @@ nav a[aria-current=page]{color:var(--g)}
 .sg b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.sg span{display:block;font-size:12px;color:var(--mute)}.sg small{display:block;font-size:11px;color:var(--mute)}
 .yen{display:block;font-size:12px;font-weight:700;color:light-dark(#8a6500,#f5cf4a)}
 .sumt{width:100%;font-size:14px}.sumt td,.sumt td:first-child{width:auto;text-align:left;padding:7px 2px;border-bottom:1px dashed var(--line)}.sumt td.pt{text-align:right!important;white-space:nowrap;font-weight:700}.sumt tr:last-child td{border-bottom:0}.stat.sm b{font-size:17px!important}
-.mt{width:100%;font-size:13px}.mt th{font-size:11px;color:var(--mute);font-weight:700;text-align:right;padding:6px 3px}.mt th:first-child,.mt td:first-child{text-align:left}.mt td{text-align:right;padding:7px 3px;border-bottom:1px dashed var(--line);white-space:nowrap}.mt td.bad{color:#b42318;font-weight:700}
+.mt{width:100%;font-size:13px}.mt th{font-size:11px;color:var(--mute);font-weight:700;text-align:right;padding:6px 3px}.mt th:first-child,.mt td:first-child{text-align:left}.mt td{text-align:right;padding:7px 3px;border-bottom:1px dashed var(--line);white-space:nowrap}.mt td.bad{color:var(--red);font-weight:700}
 /* hero info */.hx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hb{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;text-decoration:none}a.hb:hover{background:rgba(255,255,255,.24)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}.wx{display:flex;gap:12px;align-items:center}.wx .wi{font-size:40px;line-height:1}.wxh{display:flex;gap:6px;margin-top:10px;overflow-x:auto}.wxh div{flex:1;min-width:58px;text-align:center;background:var(--bg);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;gap:2px}.wxh span{font-size:20px}.ntc{padding:8px 0;border-bottom:1px dashed var(--line)}.ntc:last-of-type{border-bottom:0}
 .paid{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fdecea;color:#7a1d14;font-size:14px}.paid.ok{background:#e3efe6;color:#0f5132}.hero .paid{background:rgba(255,255,255,.14);color:#fff}
@@ -184,7 +184,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}.wx{display:fl
 body.busy header::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:40%;background:var(--gold);animation:ld 1s linear infinite}@keyframes ld{from{left:-40%}to{left:100%}}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);background:#0f5132;color:#fff;padding:14px 20px;border-radius:14px;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px);line-height:1.45;display:flex;gap:10px;align-items:center}
 .toast::before{content:'✓';display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#0f5132;font-weight:900;flex:none}
-.toast.err{background:#b42318}.toast.err::before{content:'!';color:#b42318}
+.toast.err{background:#b42318}.toast.err::before{content:'!';color:var(--red)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .busyp{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#fff;color:#0f5132;border:1px solid var(--line);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none;align-items:center;gap:10px}
 .busyp::before{content:'';width:18px;height:18px;border-radius:50%;border:3px solid #cfe3d6;border-top-color:#0f5132;animation:spin .8s linear infinite}
@@ -194,6 +194,16 @@ body.busy2 .busyp{display:flex}@keyframes spin{to{transform:rotate(360deg)}}
 .demo{font-size:12px;color:var(--mute);text-align:center;margin:20px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pt,:root:not([data-theme=light]) nav a[aria-current=page],:root:not([data-theme=light]) .back{color:#7fd3a3}:root:not([data-theme=light]) .btn.o{color:#7fd3a3;border-color:#7fd3a3}}
+
+/* ダークモードの読みやすさ */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--red:#ff8a80}
+:root:not([data-theme=light]) .hero .btn.o,:root:not([data-theme=light]) .hero .ans .btn{background:#fff;border-color:#fff;color:#0f5132}
+:root:not([data-theme=light]) .chatgo,:root:not([data-theme=light]) .tile .tv,:root:not([data-theme=light]) .fold>summary::after,:root:not([data-theme=light]) .hn{color:#7fd3a3}:root:not([data-theme=light]) .hn{background:#1b3326}
+:root:not([data-theme=light]) .warn{color:#ffb4ab}
+:root:not([data-theme=light]) .hub.hot{background:var(--gold2)}
+:root:not([data-theme=light]) input,:root:not([data-theme=light]) select,:root:not([data-theme=light]) textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
+:root:not([data-theme=light]) .lchat input,:root:not([data-theme=light]) .lchat textarea{background:#f6f7f9;color:#111;border-color:#d5dbe2}}
+:root[data-theme=dark]{--red:#ff8a80}
 </style>
 </head>
 <body>
@@ -490,7 +500,7 @@ function vEvent(){
     <div class="co">${esc(e.course)}</div>
     ${addr?`<div class="ad">📍 ${esc(addr)}</div>`:''}
     ${e.cancel?`<div class="hwarn">この回は中止になりました${e.results?'（来場した人は出場回数に数えます）':''}</div>`:''}${e.mult>1?`<div class="hwarn">この回はポイント${e.mult}倍です</div>`:''}
-    <div class="hx">${e.results?wxBadge(e).replace('class="tag" style="background:#eef3f7;color:#234"','class="hb"'):`<span data-wxs="${e.no}"></span>`}<a class="hb" href="${routeOf(e)}" target="_blank" rel="noopener">🗺 ルート案内</a>${hp?`<a class="hb" href="${esc(hp)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${cc.phone?`<a class="hb" href="tel:${esc(cc.phone.replace(/[^0-9+]/g,''))}">📞 ${esc(cc.phone)}</a>`:''}</div>
+    <div class="hx">${e.results?wxBadge(e).replace('class="tag" style="background:var(--g2);color:var(--ink)"','class="hb"'):`<span data-wxs="${e.no}"></span>`}<a class="hb" href="${routeOf(e)}" target="_blank" rel="noopener">🗺 ルート案内</a>${hp?`<a class="hb" href="${esc(hp)}" target="_blank" rel="noopener">🏌 ゴルフ場HP</a>`:''}${cc.phone?`<a class="hb" href="tel:${esc(cc.phone.replace(/[^0-9+]/g,''))}">📞 ${esc(cc.phone)}</a>`:''}</div>
   </section>
   ${S.admin?`<div class="card"><h3>この回の情報を変える（幹事）</h3>
     ${S.admin?`<div class="row"><input type="date" id="ed-date" value="${e.date}" aria-label="開催日"><input type="text" id="ed-course" list="crs-list" data-crs="1" autocomplete="off" value="${esc(e.course)}" aria-label="コース" style="flex:1"><select id="ed-mult" aria-label="ポイント倍率"><option value="1">ポイント通常</option><option value="2" ${e.mult==2?'selected':''}>ポイント2倍</option><option value="3" ${e.mult==3?'selected':''}>ポイント3倍</option></select><button class="btn s" data-act="saveev" data-no="${e.no}">保存</button><button class="btn s o" data-act="cancelev" data-no="${e.no}">${e.cancel?'中止を取り消す':'中止にする'}</button>${e.results?'':`<button class="btn s o" data-act="delev" data-no="${e.no}">この回を削除</button>`}</div>`:''}
@@ -784,7 +794,7 @@ let rkTab='month',rkY=0,rkOpen={},rkSel=null;
 const wxOf=e=>(S.wx||{})[e.id];
 const rainy=w=>!!w&&(w.pp??w.p)>=1;
 const sunny=w=>!!w&&w.c<=2&&(w.pp??w.p)<0.5;
-function wxBadge(e){const w=wxOf(e);if(!w)return'';const[i,l]=rainy(w)&&w.c<51?['🌦️','小雨']:WXC(w.c);return`<span class="tag" style="background:#eef3f7;color:#234">${i} ${l}${(w.pp??w.p)>=0.5?` ${w.pp??w.p}mm`:''}${w.t!=null?` ・ 最高${Math.round(w.t)}℃`:''}${w.w>=30?' ・ 風強め':''}</span>`}
+function wxBadge(e){const w=wxOf(e);if(!w)return'';const[i,l]=rainy(w)&&w.c<51?['🌦️','小雨']:WXC(w.c);return`<span class="tag" style="background:var(--g2);color:var(--ink)">${i} ${l}${(w.pp??w.p)>=0.5?` ${w.pp??w.p}mm`:''}${w.t!=null?` ・ 最高${Math.round(w.t)}℃`:''}${w.w>=30?' ・ 風強め':''}</span>`}
 function boards(y){
   const evs=S.events.filter(e=>e.results&&!e.cancel&&(!y||e.season===y));
   const P={};const g=id=>P[id]??={id,n:0,w:0,t3:0,p:0,gs:[],ns:[],bg:0,money:0,wn:0,wr:0,ws:0,rr:[],dr:[]};
@@ -887,7 +897,7 @@ function vMoney(){
   ${(()=>{const U=unpaid(y);return U.length?`<div class="warn" style="margin-top:8px">まだ渡していない賞金が${U.length}件（${yen(U.reduce((t,w)=>t+w.amt,0))}）あります：${U.map(w=>esc(nm(w.id))).join('、')}</div>`:''})()}
   ${tot('rest')?`<div class="warn" style="margin-top:8px">集めた額と、賞金・プールの合計が ${yen(Math.abs(tot('rest')))} ${tot('rest')>0?'余っています':'足りません'}。下の表で「残り」が0でない回を確認してください。</div>`:''}${M.some(([e,m])=>e.results&&!e.cancel&&!m.set)?'<p class="note" style="margin:8px 0 0">「未入力」の回は、賞金もプールも入っていないので、計算から外しています。</p>':''}</div>
   <div class="card" style="padding:6px 8px"><table class="mt"><thead><tr><th>回</th><th>人数</th><th>集金</th><th>賞金など</th><th>プール</th><th>残り</th></tr></thead><tbody>
-  ${M.map(([e,m])=>`<tr data-act="openres" data-no="${e.no}" style="cursor:pointer"><td><b>第${e.no}回</b><br><small class="note">${sd(e.date)}</small></td>${e.cancel?'<td colspan="5" class="note">中止</td>':!e.results?'<td colspan="5" class="note">まだ</td>':`<td>${m.n}人${m.pd?'<br><small class="note">受付</small>':''}</td><td>${yen(m.inc)}${m.fee!==(+S.fee||3000)?`<br><small class="note">@${yen(m.fee)}</small>`:''}</td><td>${yen(m.pz+m.oth)}${winners(e).some(w=>!w.paid)?'<br><small class="note" style="color:#b42318">未渡しあり</small>':''}</td><td>${yen(m.pl)}</td><td class="${m.rest?'bad':''}">${!m.set?'<small class="note">未入力</small>':m.rest?yen(m.rest):'0'}</td>`}</tr>`).join('')}
+  ${M.map(([e,m])=>`<tr data-act="openres" data-no="${e.no}" style="cursor:pointer"><td><b>第${e.no}回</b><br><small class="note">${sd(e.date)}</small></td>${e.cancel?'<td colspan="5" class="note">中止</td>':!e.results?'<td colspan="5" class="note">まだ</td>':`<td>${m.n}人${m.pd?'<br><small class="note">受付</small>':''}</td><td>${yen(m.inc)}${m.fee!==(+S.fee||3000)?`<br><small class="note">@${yen(m.fee)}</small>`:''}</td><td>${yen(m.pz+m.oth)}${winners(e).some(w=>!w.paid)?'<br><small class="note" style="color:var(--red)">未渡しあり</small>':''}</td><td>${yen(m.pl)}</td><td class="${m.rest?'bad':''}">${!m.set?'<small class="note">未入力</small>':m.rest?yen(m.rest):'0'}</td>`}</tr>`).join('')}
   </tbody></table></div>
   <div class="card"><h3>出場費（基本）</h3><div class="row"><input type="number" inputmode="numeric" id="fee-def" value="${+S.fee||3000}" style="flex:1"><span>円</span></div>
   <p class="note" style="margin:6px 0 0">1人あたりの出場費です。回ごとに違うときは、その回の成績画面の「賞金とプール」で変えられます（2024年は2,000円で計算しています）。</p></div>
@@ -907,7 +917,7 @@ function prizeCard(e){
   <label>年間プール<input type="number" inputmode="numeric" id="pool-in" data-no="${e.no}" value="${e.pool||''}" placeholder="0"></label>
   <label>出場費（1人）<input type="number" inputmode="numeric" id="fee-in" data-no="${e.no}" value="${e.fee??''}" placeholder="${feeOf({...e,fee:null})}"></label></div>
   <div class="row" style="margin-top:8px"><button class="btn s o" data-act="pzadd" data-no="${e.no}">＋入賞順位を増やす</button>${P.length?`<button class="btn s o" data-act="pzdel" data-no="${e.no}">− 減らす</button>`:''}</div>
-  ${(()=>{const m=money(e);return`<table class="sumt" style="margin-top:10px"><tbody><tr><td>集めた出場費（${m.pd?`受付で${m.n}人`:`${m.n}人 × ${yen(m.fee)}`}）</td><td class="pt">${yen(m.inc)}</td></tr><tr><td>賞金${m.oth?'・その他':''}</td><td class="pt">− ${yen(m.pz+m.oth)}</td></tr><tr><td>年間プール</td><td class="pt">− ${yen(m.pl)}</td></tr><tr><td><b>残り</b></td><td class="pt"><b style="${m.rest?'color:#b42318':''}">${yen(m.rest)}</b></td></tr></tbody></table>
+  ${(()=>{const m=money(e);return`<table class="sumt" style="margin-top:10px"><tbody><tr><td>集めた出場費（${m.pd?`受付で${m.n}人`:`${m.n}人 × ${yen(m.fee)}`}）</td><td class="pt">${yen(m.inc)}</td></tr><tr><td>賞金${m.oth?'・その他':''}</td><td class="pt">− ${yen(m.pz+m.oth)}</td></tr><tr><td>年間プール</td><td class="pt">− ${yen(m.pl)}</td></tr><tr><td><b>残り</b></td><td class="pt"><b style="${m.rest?'color:var(--red)':''}">${yen(m.rest)}</b></td></tr></tbody></table>
   ${m.rest>0?`<button class="btn s o" style="margin-top:6px" data-act="poolfill" data-no="${e.no}">残りの ${yen(m.rest)} をプールに入れる</button>`:''}`})()}
   ${payList(winners(e),`data-no="${e.no}"`)}
   <p class="note" style="margin:6px 0 0">ベスグロ賞はその日いちばん少ないグロスの人に付きます（同じスコアなら等分）。その他の支出は、飲み物代など賞金以外に使った額です。出場費は空欄なら基本の額（お金の管理で設定）で計算します。</p></div>`;
@@ -1089,7 +1099,7 @@ function vHcan(){
   <table class="sumt"><thead><tr><th style="text-align:left">やり方</th>${HCB.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${M.map(([l,r])=>`<tr><td>${l}</td>${r.map(v=>`<td class="pt">${pc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>メンバーごと（3回以上）</h3><p class="note" style="margin:-4px 0 8px">目安HC＝今のHC＋直近6回の「平均との差」。その日の平均くらいで回れるハンデになります。今のHCと2以上違う人は色を付けています。回数が少ない人は目安がぶれやすいので参考程度に。</p>
   <div style="overflow-x:auto"><table class="sumt"><thead><tr><th style="text-align:left">氏名</th><th>回</th><th>今HC</th><th>直近平均</th><th>目安HC</th><th>平均との差</th><th>3位内</th></tr></thead><tbody>
-  ${mem6.map(r=>`<tr style="${r.diff!=null&&Math.abs(r.diff)>=2?'background:#fff6e0':''}"><td>${nl(r.id)}</td><td class="pt">${r.n}</td><td class="pt">${r.cur??'—'}</td><td class="pt">${r.ag.toFixed(1)}</td><td class="pt"><b>${r.sug??'—'}</b>${r.diff?`<small>（${r.diff>0?'+':''}${r.diff}）</small>`:''}</td><td class="pt">${s1(r.rel)}</td><td class="pt">${r.t3}</td></tr>`).join('')}</tbody></table></div>
+  ${mem6.map(r=>`<tr style="${r.diff!=null&&Math.abs(r.diff)>=2?'background:var(--gold2)':''}"><td>${nl(r.id)}</td><td class="pt">${r.n}</td><td class="pt">${r.cur??'—'}</td><td class="pt">${r.ag.toFixed(1)}</td><td class="pt"><b>${r.sug??'—'}</b>${r.diff?`<small>（${r.diff>0?'+':''}${r.diff}）</small>`:''}</td><td class="pt">${s1(r.rel)}</td><td class="pt">${r.t3}</td></tr>`).join('')}</tbody></table></div>
   <p class="note" style="margin:8px 0 0">ここではハンデは変わりません。変えるときはメンバー画面で入れてください。</p></div>`;
 }
 let imp=null;
