@@ -55,6 +55,8 @@ body.inchat{overflow:hidden}body.inchat #nav{display:none}
 .newb{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px;letter-spacing:.5px}.newb.s{font-size:10px;padding:0 6px}
 .hrank h3 small{font-weight:600;margin-left:6px}.hrank .pt b{font-size:17px}.hrank .pt small{margin-left:2px;color:var(--mute)}.hrmore>summary{cursor:pointer;color:var(--g);font-weight:700;padding:10px 0 4px;list-style:none}.hrmore>summary::-webkit-details-marker{display:none}.hrmore>summary::before{content:'▸ '}.hrmore[open]>summary::before{content:'▾ '}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hrmore>summary{color:#7fd3a3}}
+.king{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--gold2);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}.king span{color:var(--mute);font-weight:700}.king b{font-size:16px}.king em{font-style:normal;font-weight:800;margin-left:auto}
+.hrt th{font-size:11px;color:var(--mute);font-weight:700;padding:0 4px 2px}.num{text-align:right;white-space:nowrap;font-size:13px}.hrt td.num{color:var(--ink)}.tscroll{overflow-x:auto}.tscroll table{min-width:320px}.tscroll td,.tscroll th{padding-left:3px;padding-right:3px}.mny{white-space:nowrap}
 .hme{position:relative}.hme>button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hadm{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;margin-right:6px;font-size:11px}.hme>button.in{background:#fff;color:var(--g)}
 .hmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;z-index:30;padding:6px;display:flex;flex-direction:column}
@@ -317,8 +319,8 @@ function rank(e){
 }
 function annual(y){
   const t={};
-  season(y).forEach(e=>rank(e).forEach(r=>{const o=t[r.id]??={id:r.id,n:0,p:0,w:0};o.n++;o.p+=r.p;if(r.pos===1)o.w++}));
-  return Object.values(t).map(o=>({...o,b:y<BONUS_FROM?0:o.n>=10?10:o.n>=6?5:0})).map(o=>({...o,tot:o.p+o.b})).sort((a,b)=>b.tot-a.tot||b.w-a.w||b.n-a.n);
+  season(y).forEach(e=>rank(e).forEach(r=>{const o=t[r.id]??={id:r.id,n:0,p:0,w:0,gs:[],m:0};o.n++;o.p+=r.p;if(r.pos===1)o.w++;if(r.gross>0)o.gs.push(r.gross);o.m+=pzOf(e,r)}));
+  return Object.values(t).map(o=>({...o,b:y<BONUS_FROM?0:o.n>=10?10:o.n>=6?5:0,avg:o.gs.length?o.gs.reduce((a,v)=>a+v,0)/o.gs.length:null})).map(o=>({...o,tot:o.p+o.b})).sort((a,b)=>b.tot-a.tot||b.w-a.w||b.n-a.n).map((o,i)=>({...o,money:o.m+apz(y,i+1)}));
 }
 
 /* ---------- 画面 ---------- */
@@ -447,8 +449,9 @@ function vSchedule(){
     ${meSelect()}
     ${lastDone?`<div class="row" style="margin-top:12px"><button class="btn s o" style="background:#fff;border-color:#fff;flex:1" data-act="openres" data-no="${lastDone.no}">前回（第${lastDone.no}回 ${parse(lastDone.date).getMonth()+1}/${parse(lastDone.date).getDate()}）の結果を見る</button></div>`:''}
   </section>
-  ${S.admin?vLog():''}
   ${noticeCard()}
+  ${S.admin?vLog():''}
+  ${homeRank()}
   ${S.admin?'<div class="note" style="margin:10px 2px">幹事の方へ：下の「予定を追加」で次の回を入れると、メンバーのトップ画面に出欠ボタンが出ます。</div>':''}
   ${vYear(y)}`;
   return`<section class="card hero">
@@ -678,16 +681,21 @@ function infoCard(e,edit){
   </div>`;
 }
 // トップ：年間ポイントの上位5人（6位以下は開いて見る）
+const avgT=r=>r.avg!=null?r.avg.toFixed(1):'—';
+function moneyKing(R){const m=Math.max(0,...R.map(r=>r.money));return m>0?R.filter(r=>r.money===m):[]}
+const kingCard=(R,y)=>{const K=moneyKing(R);return K.length?`<div class="king">👑 <span>${y}年の賞金王</span><b>${K.map(r=>esc(nm(r.id))).join('・')}</b><em>${yen(K[0].money)}</em></div>`:''};
 function homeRank(){
   const y=season(S.season).some(e=>e.results)?S.season:[...years()].reverse().find(v=>season(v).some(e=>e.results));
   if(!y)return'';const R=annual(y);if(!R.length)return'';
   const done=season(y).filter(e=>e.results||e.cancel).length,all=season(y).length,fin=done>=all;
-  const row=(r,i)=>`<tr class="${r.id===S.me?'me':''}"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${nl(r.id)}</td><td class="note">${r.n}回</td><td class="pt"><b>${r.tot}</b><small>P</small></td></tr>`;
+  const K=moneyKing(R).map(r=>r.id);
+  const row=(r,i)=>`<tr class="${r.id===S.me?'me':''}"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${nl(r.id)}${K.includes(r.id)?' 👑':''}<small class="note" style="display:block">${r.n}回出場</small></td><td class="num">${avgT(r)}</td><td class="num">${r.money?yen(r.money):'—'}</td><td class="pt"><b>${r.tot}</b><small>P</small></td></tr>`;
+  const head='<thead><tr><th></th><th></th><th class="num">平均</th><th class="num">賞金</th><th class="num">P</th></tr></thead>';
   const mi=R.findIndex(r=>r.id===S.me);
   return`<div class="card hrank"><h3>🏆 ${y}年 年間ポイント${y!==S.season?'<small class="note">（確定）</small>':`<small class="note">（${done}/${all}回終了）</small>`}</h3>
   ${y!==S.season?`<p class="note" style="margin:-4px 0 6px">${S.season}年のランキングは、第1戦の結果が入ると切り替わります。</p>`:''}
-  <table class="brd"><tbody>${R.slice(0,5).map(row).join('')}</tbody></table>
-  ${R.length>5?`<details class="hrmore"><summary>6位以下を見る（${R.length-5}人）${mi>=5?` ・ あなたは${mi+1}位`:''}</summary><table class="brd"><tbody>${R.slice(5).map((r,i)=>row(r,i+5)).join('')}</tbody></table></details>`:''}
+  ${kingCard(R,y)}<table class="brd hrt">${head}<tbody>${R.slice(0,5).map(row).join('')}</tbody></table>
+  ${R.length>5?`<details class="hrmore"><summary>6位以下を見る（${R.length-5}人）${mi>=5?` ・ あなたは${mi+1}位`:''}</summary><table class="brd hrt"><tbody>${R.slice(5).map((r,i)=>row(r,i+5)).join('')}</tbody></table></details>`:''}
   <button type="button" class="back" data-act="smgo" data-h="results" data-k="year">成績で詳しく見る ›</button></div>`}
 function noticeCard(){
   const N=(S.notices||[]).slice().sort((a,b)=>b.date<a.date?-1:1);
@@ -954,9 +962,9 @@ function vRankYear(){
   return`<h2>${y}年 年間ポイント</h2>
   <div class="seg">${years().map(s=>`<button data-act="year" data-y="${s}" aria-pressed="${s===y}">${s}年</button>`).join('')}</div>
   <div class="card"><div class="stat"><div><b>${done}<small style="font-size:14px">/${season(y).length}</small></b><span>終了した回${season(y).some(e=>e.cancel)?`<br><small>（うち中止${season(y).filter(e=>e.cancel).length}回）</small>`:''}</span></div><div><b>${rows.length}</b><span>ポイント獲得者</span></div><div><b>${me>=0?me+1+'位':'—'}</b><span>${S.me?esc(nm(S.me))+"さん":"あなた"}</span></div></div></div>
-  ${rows.length?`<div class="card" style="padding:6px 8px"><table><thead><tr><th>順位</th><th>氏名</th><th>出場</th><th>P</th><th>出場賞</th><th>合計</th></tr></thead><tbody>
-  ${rows.map((r,i)=>`<tr class="${i<5?'top':''} ${r.id===S.me?'me':''}"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${nl(r.id)}${apz(y,i+1)?`<small class="yen">${yen(apz(y,i+1))}</small>`:''}</td><td>${r.n}回</td><td>${r.p}</td><td>${r.b?'+'+r.b:''}</td><td class="pt">${r.tot}</td></tr>`).join('')}
-  </tbody></table></div>`:'<p class="note">まだ結果がありません。</p>'}
+  ${rows.length?`${kingCard(rows,y)}<div class="card" style="padding:6px 8px"><div class="tscroll"><table><thead><tr><th>順位</th><th>氏名</th><th class="num">平均</th><th class="num">賞金</th><th class="num">合計P</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr class="${i<5?'top':''} ${r.id===S.me?'me':''}"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${nl(r.id)}${moneyKing(rows).some(k=>k.id===r.id)?' 👑':''}<small class="note" style="display:block">${r.n}回出場</small></td><td class="num">${avgT(r)}</td><td class="num">${r.money?yen(r.money):'—'}</td><td class="pt num">${r.tot}${r.b?`<small class="note" style="display:block;font-weight:400">${r.p}+出場${r.b}</small>`:''}</td></tr>`).join('')}
+  </tbody></table></div></div>${y<2025?'<p class="note">2024年の記録はポイントだけなので、平均スコアは出ません。</p>':''}`:'<p class="note">まだ結果がありません。</p>'}
   ${annualCard(y)}
   <div class="card"><h3>年間ルール</h3><ul class="rules note" style="padding-left:18px;margin:0">
   <li>各回のネット順位でポイント（1位15P〜10位以下1P）</li><li>出場賞：6回以上で+5P、10回以上で+10P（最終戦後に確定）</li><li>年間1〜5位を表彰（色付きの行）。同点は優勝回数→出場回数の順で仮に並べています</li></ul></div>`;
