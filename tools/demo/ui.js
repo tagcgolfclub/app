@@ -23,4 +23,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if
   if(k==='m'||k==='a')demoAs(k);
   else if(k==='top')demoTop();
   else if(k==='ocr')readSheet(null);
-  else if(k==='reset'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと初期化';return}DEMO.reset();location.hash='';location.reload()}});
+  else if(k==='reset'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと初期化';return}S=null;DEMO.reset();history.replaceState(null,'',location.pathname);location.reload()}});
