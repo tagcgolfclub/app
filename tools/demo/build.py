@@ -4,6 +4,7 @@
 import json, re, pathlib, sys
 H = pathlib.Path(__file__).parent; ROOT = H.parent.parent; sys.path.insert(0, str(H)); import seed
 NAME = "ANA会"
+WISH = (H/"wish-url.txt").read_text("utf8").strip() if (H/"wish-url.txt").exists() else ""   # 要望の保存先（デモ専用）。空なら要望の画面は出ない
 h = (ROOT/"index.html").read_text("utf8"); g = (ROOT/"gas/Code.gs").read_text("utf8")
 
 def sub(s, a, b, n=1):
@@ -35,6 +36,10 @@ eng = sub(eng, "/*GS*/", g)
 # --- 画面側
 h = rsub(h, r"const API='[^']*';const BONUS_FROM=2026;", "const BONUS_FROM=2025;")
 h = sub(h, "<script>\n{\n", "<script>\n{\n"+eng.replace("</script", "<\\/script")+"\n")
+h = sub(h, "const PK='tagc-prefs-v1';", f"const WISH={json.dumps(WISH)};const PK='tagc-prefs-v1';")
+h = sub(h, "else if(h==='help'){view='help';arg=null}", "else if(h==='help'){view='help';arg=null}else if(h==='wish'&&WISH){view='wish';arg=null}")
+h = sub(h, "help:vHelp,schedule", "help:vHelp,wish:vWish,schedule")
+h = sub(h, "view==='help'?vHelp():vLogin()", "view==='help'?vHelp():view==='wish'?vWish():vLogin()")
 h = sub(h, "const PK='tagc-prefs-v1';", "const PK='golfdemo-prefs-v1';")
 h = rsub(h, r"let K='';try\{K=localStorage.*?location\.hash\)\}\}\n", "let K=DEMO.key();\n")
 h = sub(h, "try{localStorage.setItem('tagc-key',K)}catch(x){}", ""); h = sub(h, "try{localStorage.setItem('tagc-key',K)}catch(e){}", "")
@@ -44,8 +49,8 @@ h = sub(h, "function render(){\n  hdMe();", "function render(){\n  hdMe();demoBa
 h = sub(h, '<header><div class="hw">', '<div id="demobar" role="note"></div>\n<header><div class="hw">')
 h = sub(h, "</style>\n</head>", """#demobar{background:#0a1f44;color:#fff;font-size:13px;padding:8px 16px}
 .db,.dbb{max-width:720px;margin:auto;display:flex;gap:8px;align-items:center}.db b{flex:none;background:#e3b21b;color:#1b1500;border-radius:6px;padding:1px 8px;white-space:nowrap}
-.dbb{margin-top:8px;flex-wrap:wrap}.dbb button{flex:1 1 auto;min-height:36px;border:1px solid #4f6da3;background:transparent;color:#fff;border-radius:8px;padding:4px 8px;white-space:nowrap}
-.dbb button[aria-pressed=true]{background:#e3b21b;border-color:#e3b21b;color:#1b1500;font-weight:700}body.inchat #demobar{display:none}
+.dbb{margin-top:8px;flex-wrap:wrap}.dbb button{flex:1 1 auto;min-height:36px;border:1px solid #4f6da3;background:transparent;color:#fff;border-radius:8px;padding:4px 6px;white-space:nowrap}
+.dbb button[aria-pressed=true]{background:#e3b21b;border-color:#e3b21b;color:#1b1500;font-weight:700}body.inchat #demobar{display:none}#w-tx{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}.wrep{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--g2)}
 header{border-bottom:4px solid #00a5e3}.side.in{background:#0284c7!important;color:#fff!important}.gc li.me{color:light-dark(#13448f,#8fc4f5)}.tee.b{background:light-dark(#1e40af,#5b8def)!important;border-color:light-dark(#1e40af,#5b8def)!important}
 </style>
 </head>""")
