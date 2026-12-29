@@ -700,7 +700,7 @@ const PTS=[15,12,9,7,6,5,4,3,2];
 const pts=i=>PTS[i]??1;
 const WD='日月火水木金土';
 const BONUS_FROM=2025;
-const WISH="";const PK='golfdemo-prefs-v1';
+const WISH="https://script.google.com/macros/s/AKfycbz7OhhjZtw9Xh3pPliY1X7E8RFlZUZhyjUDxz1ei4vGzh544885E20oGxan6NUgxx0_PQ/exec";const PK='golfdemo-prefs-v1';
 let K=DEMO.key();
 const EMPTY={members:[],events:[],log:[],annual:{},apaid:{},courses:{},notices:[],chatQ:[],pairMode:'hc',pairReq:{},fee:3000,notify:{}};
 async function getData(){const kp=S?{me:S.me,mpin:S.mpin,pin:S.pin}:{me:P.me,mpin:P.mpin||'',pin:P.pin||''};const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'get',k:K,pin:kp.pin,am:kp.me,ap:kp.mpin})});return r.json()}

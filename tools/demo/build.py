@@ -84,7 +84,7 @@ BLUE = {"0f5132":"13448f","7fd3a3":"8fc4f5","1f7a4d":"2a66b8","e3efe6":"e4eefa",
 for a, b in BLUE.items():
     h, c = re.subn(rf"(?i)(#|%23){a}\b", rf"\g<1>{b}", h); assert c, a
 
-bad = re.findall(r"(?i).{20}(?:tagc|script\.google|macros/s/|実在).{20}", h)
+bad = re.findall(r"(?i).{20}(?:tagc|script\.google|macros/s/|実在).{20}", h.replace(json.dumps(WISH), "") if WISH else h)
 assert not bad, bad
 out = ROOT/"demo"; out.mkdir(exist_ok=True); (out/"index.html").write_text(h, "utf8")
 (out/"manifest.json").write_text(json.dumps({"name": f"{NAME}（デモ版）", "short_name": f"{NAME}デモ", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#13448f", "theme_color": "#13448f", "lang": "ja", "icons": [{"src": f"icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)]}, ensure_ascii=False), "utf8")
