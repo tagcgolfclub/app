@@ -254,7 +254,7 @@ ACTIONS.saveResults = admin(function (q) {
   q.rows.forEach(r => { const i = mr.findIndex(m => m[0] === r.id); if (i >= 0 && mr[i][2] === '' && r.hc != null) msh.getRange(i + 2, 3).setValue(r.hc); });
 });
 // 過去の記録の取り込み（幹事。同じファイルを2回入れても重複しない）
-const ALIAS = {};
+const ALIAS = {}; // 表記ゆれの対応表（公開リポジトリなので実名は書かない。名簿側は取り込み済みの表記に統一済み）
 function nameKey(n) { n = String(n || '').replace(/[\s　]/g, ''); return ALIAS[n] || n; }
 function rewrite(k, keep, add, textCols) {
   const sh = sheet(k); const w = SHEETS[k].length;
