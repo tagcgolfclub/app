@@ -42,10 +42,11 @@ h = rsub(h, r"const CSEED=\{.*?\};?\n", "const CSEED={};\n")
 h = rsub(h, r"function vLogin\(\)\{.*?</div></div>`\}\n", (H/"ui.js").read_text("utf8"))
 h = sub(h, "function render(){\n  hdMe();", "function render(){\n  hdMe();demoBar();")
 h = sub(h, '<header><div class="hw">', '<div id="demobar" role="note"></div>\n<header><div class="hw">')
-h = sub(h, "</style>\n</head>", """#demobar{background:#1b1500;color:#fff;font-size:13px;padding:8px 16px}
+h = sub(h, "</style>\n</head>", """#demobar{background:#0a1f44;color:#fff;font-size:13px;padding:8px 16px}
 .db,.dbb{max-width:720px;margin:auto;display:flex;gap:8px;align-items:center}.db b{flex:none;background:#e3b21b;color:#1b1500;border-radius:6px;padding:1px 8px;white-space:nowrap}
-.dbb{margin-top:8px;flex-wrap:wrap}.dbb button{flex:1 1 auto;min-height:36px;border:1px solid #8a7a45;background:transparent;color:#fff;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.dbb{margin-top:8px;flex-wrap:wrap}.dbb button{flex:1 1 auto;min-height:36px;border:1px solid #4f6da3;background:transparent;color:#fff;border-radius:8px;padding:4px 8px;white-space:nowrap}
 .dbb button[aria-pressed=true]{background:#e3b21b;border-color:#e3b21b;color:#1b1500;font-weight:700}body.inchat #demobar{display:none}
+header{border-bottom:4px solid #00a5e3}.side.in{background:#0284c7!important;color:#fff!important}.gc li.me{color:light-dark(#13448f,#8fc4f5)}.tee.b{background:light-dark(#1e40af,#5b8def)!important;border-color:light-dark(#1e40af,#5b8def)!important}
 </style>
 </head>""")
 h = sub(h, '<meta name="viewport"', '<meta name="robots" content="noindex,nofollow">\n<meta name="viewport"')
@@ -71,8 +72,15 @@ h = h.replace("TAGC会", NAME)
 h = sub(h, f"<title>{NAME}</title>", f"<title>{NAME}（デモ版）</title>")
 h = sub(h, f'content="{NAME}">', f'content="{NAME}デモ">')
 
+# --- 配色：ANAらしい青系に置き換える（本番の緑は変えない）。公式ロゴや機体のマークは使わない
+BLUE = {"0f5132":"13448f","7fd3a3":"8fc4f5","1f7a4d":"2a66b8","e3efe6":"e4eefa","1b3326":"17294a","f4f6f2":"f3f6fa","0c1410":"0a111c","15201a":"131d2d","14201a":"111b2b","e8efe9":"e7edf6",
+        "5d6b62":"5a6779","9aaba0":"9aaabf","dfe5dd":"dbe3ee","26332b":"25334a","cfe3d6":"c9dcf3","3d6b52":"3d5f92","e5e9e6":"e3e8ef","9aa59e":"98a3b3","8c9a91":"8a97a9",
+        "5cc48a":"8fd0f5","2ea66a":"3d8fd6","23905b":"2a74c0","1a6e47":"1d59a8"}
+for a, b in BLUE.items():
+    h, c = re.subn(rf"(?i)(#|%23){a}\b", rf"\g<1>{b}", h); assert c, a
+
 bad = re.findall(r"(?i).{20}(?:tagc|script\.google|macros/s/|実在).{20}", h)
 assert not bad, bad
 out = ROOT/"demo"; out.mkdir(exist_ok=True); (out/"index.html").write_text(h, "utf8")
-(out/"manifest.json").write_text(json.dumps({"name": f"{NAME}（デモ版）", "short_name": f"{NAME}デモ", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0f5132", "theme_color": "#0f5132", "lang": "ja", "icons": [{"src": f"icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)]}, ensure_ascii=False), "utf8")
+(out/"manifest.json").write_text(json.dumps({"name": f"{NAME}（デモ版）", "short_name": f"{NAME}デモ", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#13448f", "theme_color": "#13448f", "lang": "ja", "icons": [{"src": f"icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)]}, ensure_ascii=False), "utf8")
 print("demo/index.html", len(h))

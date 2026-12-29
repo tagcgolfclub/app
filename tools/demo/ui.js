@@ -18,7 +18,7 @@ function vLogin(){const st=(n,t,b)=>`<div class="hs"><div class="hn">${n}</div><
   ${st(4,'年間ポイントとランキングを見る','「成績」タブの「年間ポイント」「いろいろランキング」です。')}</div>
   <div class="card"><h3>ログインの流れも試せます</h3><p class="note" style="margin:0 0 8px">実際のアプリでは、名簿にある人だけが名前と4桁の暗証番号でログインします。<br>登録済みの人：青葉 太郎（暗証番号 1234）<br>初めての人：空野 翼（好きな4桁を登録）<br>幹事の合言葉：${esc(DEMO.pin())}</p>
   <button type="button" class="btn s o" data-act="who">名前でログインする</button> <button type="button" class="btn s o" data-act="hadm">幹事の合言葉で入る</button></div>
-  <p class="note" style="margin:10px 2px">このデモの中の「今日」は2026年10月1日です。メンバー・成績・賞金・ゴルフ場・天気はすべて見本で、「ANA会」は仮の名前です。航空会社とは関係ありません。</p>`}
+  <p class="note" style="margin:10px 2px">このデモの中の「今日」は2026年10月1日です。メンバー・成績・賞金・ゴルフ場・天気はすべて見本で、「ANA会」は仮の名前です。航空会社の公式ページではありません。</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const k=b.dataset.demo;
   if(k==='m'||k==='a')demoAs(k);
   else if(k==='top')demoTop();
